@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Campus GPA — CGPA Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #f5f7fc;
+    --surface: #ffffff;
+    --border: #e4e8f2;
+    --ink: #1c2340;
+    --ink-soft: #5c6480;
+    --ink-faint: #939bb3;
+    --accent: #3457d5;
+    --accent-dark: #1f3aa8;
+    --accent-tint: #e9edfd;
+    --projection: #d68a17;
+    --projection-tint: #fbeed4;
+    --success: #17a672;
+    --success-tint: #e2f7ee;
+    --warn: #e0473f;
+    --warn-tint: #fce6e4;
+    --purple: #8b5cf6;
+    --purple-tint: #f1e9fe;
+    --pink: #ec4899;
+    --pink-tint: #fdeaf3;
+    --teal: #0d9488;
+    --teal-tint: #e1f5f3;
+    --gauge-track: #ecf0fa;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 2px 4px rgba(28,35,64,.05), 0 12px 28px -14px rgba(28,35,64,.14);
+  }
+  [data-theme="dark"]{
+    --bg: #0f1320;
+    --surface: #171d30;
+    --border: #2a3350;
+    --ink: #eef1fb;
+    --ink-soft: #aab2cc;
+    --ink-faint: #707a9c;
+    --accent: #7c9bef;
+    --accent-dark: #a9c0f5;
+    --accent-tint: rgba(124,155,239,.16);
+    --projection: #e3ab54;
+    --projection-tint: rgba(227,171,84,.16);
+    --success: #4fd6a3;
+    --success-tint: rgba(79,214,163,.16);
+    --warn: #f0776e;
+    --warn-tint: rgba(240,119,110,.16);
+    --purple: #b18aff;
+    --purple-tint: rgba(177,138,255,.16);
+    --pink: #f472b6;
+    --pink-tint: rgba(244,114,182,.16);
+    --teal: #3fc4b8;
+    --teal-tint: rgba(63,196,184,.16);
+    --gauge-track: #29304a;
+    --shadow: 0 2px 4px rgba(0,0,0,.3), 0 16px 32px -16px rgba(0,0,0,.65);
+  }
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Poppins', sans-serif;
+    min-height: 100vh;
+    padding: 44px 24px 100px;
+    position: relative;
+    overflow-x: hidden;
+    transition: background .25s ease, color .25s ease;
+  }
+  .blob{
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(70px);
+    opacity: .35;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .blob.one{ width: 340px; height: 340px; background: var(--purple); top: -120px; left: -80px; }
+  .blob.two{ width: 300px; height: 300px; background: var(--teal); bottom: -100px; right: -60px; }
+  [data-theme="dark"] .blob{ opacity: .18; }
+
+  .wrap{ max-width: 1080px; margin: 0 auto; position: relative; z-index: 1; }
+  .semester, .summary-card, .info-card, .mode-panel, .theme-toggle, .stat-chip{
+    transition: background .25s ease, border-color .25s ease, box-shadow .25s ease, transform .15s ease;
+  }
+
+  header{
+    display:flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 26px;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size: .72rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 8px;
+    display:flex; align-items:center; gap:6px;
+  }
+  h1{
+    font-family: 'Baloo 2', cursive;
+    font-size: 2.3rem;
+    font-weight: 700;
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+  }
+  header > div:first-child p{
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: .93rem;
+    max-width: 480px;
+    line-height: 1.55;
+  }
+
+  .header-controls{ display:flex; flex-direction: column; align-items: stretch; gap: 10px; }
+  .theme-toggle{
+    display:flex; align-items:center; justify-content:center; gap: 8px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); box-shadow: var(--shadow);
+    padding: 9px 14px; color: var(--ink-soft);
+    font-family: 'Poppins', sans-serif; font-size: .8rem; font-weight: 500; cursor: pointer;
+  }
+  .theme-toggle:hover{ color: var(--ink); border-color: var(--accent); transform: translateY(-1px); }
+
+  .mode-panel{
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); box-shadow: var(--shadow);
+    padding: 12px 16px; display:flex; align-items:center; gap: 12px; min-width: 240px;
+  }
+  .mode-panel .txt{ flex:1; }
+  .mode-panel .txt strong{ display:block; font-size: .85rem; }
+  .mode-panel .txt span{ font-size: .74rem; color: var(--ink-soft); }
+  .switch{
+    width: 42px; height: 24px; background: #d7dce6; border-radius: 999px;
+    position: relative; cursor: pointer; transition: background .2s ease; flex-shrink:0;
+  }
+  .switch.on{ background: var(--projection); }
+  .switch .knob{
+    position:absolute; top: 2px; left: 2px; width: 20px; height: 20px;
+    background: #fff; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,.25);
+    transition: transform .2s ease;
+  }
+  .switch.on .knob{ transform: translateX(18px); }
+
+  /* Stat chips */
+  .stats-row{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 720px){ .stats-row{ grid-template-columns: repeat(2, 1fr); } }
+  .stat-chip{
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 14px 16px; display:flex; align-items:center; gap: 12px;
+  }
+  .stat-chip:hover{ transform: translateY(-2px); }
+  .stat-icon{
+    width: 38px; height: 38px; border-radius: 10px;
+    display:flex; align-items:center; justify-content:center;
+    font-size: 1.1rem; flex-shrink:0;
+  }
+  .stat-icon.purple{ background: var(--purple-tint); color: var(--purple); }
+  .stat-icon.pink{ background: var(--pink-tint); color: var(--pink); }
+  .stat-icon.teal{ background: var(--teal-tint); color: var(--teal); }
+  .stat-icon.amber{ background: var(--projection-tint); color: var(--projection); }
+  .stat-num{ font-family:'JetBrains Mono', monospace; font-size: 1.25rem; font-weight: 700; line-height: 1; }
+  .stat-label{ font-size: .68rem; color: var(--ink-soft); margin-top: 3px; }
+
+  .layout{ display:grid; grid-template-columns: 1fr 290px; gap: 24px; align-items:start; }
+  @media (max-width: 760px){ .layout{ grid-template-columns: 1fr; } }
+
+  .semester{
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 18px 20px 16px; margin-bottom: 18px;
+  }
+  .semester.draft{ border-left: 4px solid var(--projection); }
+  .semester.tier-great{ border-left: 4px solid var(--success); }
+  .semester.tier-risk{ border-left: 4px solid var(--warn); }
+
+  .sem-head{ display:flex; justify-content: space-between; align-items:center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .sem-title-row{ display:flex; align-items:center; gap:10px; flex-wrap: wrap; }
+  .sem-title-row input.sem-name{
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.1rem; font-weight: 600;
+    background: transparent; border: none; border-bottom: 1px solid transparent;
+    color: var(--ink); padding: 2px 2px; width: 190px;
+  }
+  .sem-title-row input.sem-name:focus{ outline:none; border-bottom-color: var(--border); }
+  .badge{
+    font-family:'JetBrains Mono', monospace; font-size: .68rem; letter-spacing: .05em;
+    text-transform: uppercase; padding: 3px 9px; border-radius: 999px;
+    background: var(--projection-tint); color: var(--projection); font-weight: 700;
+  }
+  .sem-gpa{ font-family:'JetBrains Mono', monospace; font-size: .84rem; color: var(--ink-soft); display:flex; align-items: baseline; gap: 6px; }
+  .sem-gpa b{ color: var(--ink); font-size: 1.15rem; font-weight: 700; }
+
+  table{ width:100%; border-collapse: collapse; margin-bottom: 8px; }
+  thead th{
+    text-align:left; font-family:'JetBrains Mono', monospace; font-size: .66rem;
+    letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint);
+    border-bottom: 1px solid var(--border); padding: 6px 8px; font-weight: 500;
+  }
+  tbody td{ padding: 7px 8px; border-bottom: 1px solid var(--border); font-size: .89rem; }
+  tbody tr:last-child td{ border-bottom: none; }
+  tbody input[type="text"], tbody input[type="number"]{
+    width: 100%; background: transparent; border: none; border-bottom: 1px solid transparent;
+    font-family: 'Poppins', sans-serif; font-size: .88rem; color: var(--ink);
+    padding: 4px 4px; border-radius: 4px;
+  }
+  tbody input:focus{ outline:none; background: var(--accent-tint); }
+  tbody select{
+    width: 100%; border: none; font-family: 'JetBrains Mono', monospace; font-weight: 600;
+    font-size: .82rem; padding: 5px 6px; border-radius: 999px; text-align:center; cursor: pointer;
+  }
+  tbody select:focus{ outline: 2px solid var(--accent); }
+  .points-col{ font-family:'JetBrains Mono', monospace; color: var(--ink-soft); text-align:right; width: 50px; }
+  .del-col{ width: 30px; text-align:center; }
+  .del-btn{
+    background:none; border:none; cursor:pointer; color: var(--ink-faint);
+    padding: 4px; border-radius: 4px; display:inline-flex;
+  }
+  .del-btn:hover{ color: var(--warn); background: var(--warn-tint); }
+  .cred-col{ width: 84px; }
+  .grade-col{ width: 84px; }
+
+  .sem-actions{ display:flex; justify-content: space-between; align-items:center; margin-top: 10px; }
+  .add-row, .add-sem, .add-projection-sem{
+    font-family:'Poppins', sans-serif; font-size: .8rem; font-weight: 600;
+    background: var(--surface); border: 1px solid var(--border); color: var(--ink);
+    padding: 7px 14px; border-radius: 999px; cursor: pointer; display:inline-flex; align-items:center; gap:6px;
+  }
+  .add-row:hover{ border-color: var(--accent); background: var(--accent-tint); transform: translateY(-1px); }
+  .remove-sem{ background:none; border:none; color: var(--ink-faint); cursor:pointer; font-family:'Poppins', sans-serif; font-size:.78rem; }
+  .remove-sem:hover{ color: var(--warn); }
+
+  .add-sem-bar{ display:flex; gap:10px; margin-top: 6px; flex-wrap: wrap; }
+  .add-sem:hover{ border-color: var(--accent); background: var(--accent-tint); transform: translateY(-1px); }
+  .add-projection-sem{ display:none; color: var(--projection); border-color: var(--projection-tint); background: var(--projection-tint); }
+  .add-projection-sem:hover{ filter: brightness(0.95); transform: translateY(-1px); }
+  body.whatif-mode .add-projection-sem{ display:inline-flex; }
+
+  .sidebar{ position: sticky; top: 30px; }
+  .summary-card{
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 22px 20px 20px; text-align: center; margin-bottom: 16px;
+  }
+  .card-label{
+    font-family:'JetBrains Mono', monospace; font-size: .68rem; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--ink-faint); margin-bottom: 10px;
+  }
+  .goal-row{
+    display:flex; align-items:center; justify-content:center; gap: 6px;
+    font-size: .74rem; color: var(--ink-soft); margin-bottom: 10px;
+  }
+  .goal-row input{
+    width: 52px; font-family:'JetBrains Mono', monospace; font-size: .8rem;
+    border: 1px solid var(--border); border-radius: 6px; padding: 3px 6px;
+    background: var(--bg); color: var(--ink); text-align: center;
+  }
+  .gauge-wrap{ position: relative; width: 168px; height: 168px; margin: 0 auto 10px; }
+  .gauge-wrap svg{ transform: rotate(-90deg); }
+  .gauge-track{ fill:none; stroke: var(--gauge-track); stroke-width: 12; }
+  .gauge-fill{
+    fill:none; stroke: var(--accent); stroke-width: 12; stroke-linecap: round;
+    transition: stroke-dashoffset .6s cubic-bezier(.4,0,.2,1), stroke .3s ease;
+  }
+  .gauge-goal-marker{ stroke: var(--ink); stroke-width: 3; transition: transform .4s ease; }
+  .gauge-center{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .gauge-center .num{ font-family:'JetBrains Mono', monospace; font-size: 2.1rem; font-weight: 700; color: var(--ink); line-height:1; }
+  .gauge-center .out-of{ font-size: .66rem; color: var(--ink-faint); margin-top: 2px; }
+
+  .standing{ display:inline-block; font-size: .78rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; margin-top: 4px; }
+  .standing.good{ background: var(--success-tint); color: var(--success); }
+  .standing.mid{ background: var(--accent-tint); color: var(--ink-soft); }
+  .standing.low{ background: var(--warn-tint); color: var(--warn); }
+  .encourage{ font-size: .74rem; color: var(--ink-soft); margin-top: 8px; line-height: 1.4; }
+  .credits-line{ font-family:'JetBrains Mono', monospace; font-size: .74rem; color: var(--ink-soft); margin-top: 10px; }
+
+  .proj-card{ display:none; }
+  .proj-card .gauge-fill{ stroke: var(--projection); }
+  .proj-card .gauge-wrap{ width: 122px; height: 122px; }
+  .proj-card .gauge-center .num{ font-size: 1.5rem; }
+
+  .info-card{ background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px 20px; }
+  .info-card h3{ font-family: 'Baloo 2', cursive; font-size: 1rem; margin: 0 0 10px; font-weight: 600; }
+  .info-card ol{ margin: 0; padding-left: 18px; font-size: .78rem; color: var(--ink-soft); line-height: 1.6; }
+  .info-card li{ margin-bottom: 6px; }
+  .info-card b{ color: var(--ink); }
+
+  details.scale-key{ margin-top: 14px; border-top: 1px solid var(--border); padding-top: 12px; }
+  details.scale-key summary{ font-size: .8rem; font-weight: 600; cursor: pointer; color: var(--ink); font-family: 'Poppins', sans-serif; }
+  .scale-grid{ display:grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+  .scale-pill{
+    font-family:'JetBrains Mono', monospace; font-size: .68rem; font-weight: 700;
+    text-align:center; padding: 4px 0; border-radius: 999px;
+  }
+
+  .empty-state{
+    font-size: .88rem; color: var(--ink-soft); background: var(--surface);
+    border: 2px dashed var(--border); border-radius: var(--radius); padding: 28px; text-align:center;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  .confetti-piece{
+    position: fixed; top: -10px; width: 8px; height: 14px; z-index: 50;
+    animation: confetti-fall linear forwards; pointer-events: none;
+  }
+  @keyframes confetti-fall{
+    to{ transform: translateY(105vh) rotate(540deg); opacity: .3; }
+  }
+</style>
+</head>
+<body>
+<div class="blob one"></div>
+<div class="blob two"></div>
+
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">🎓 Campus GPA</p>
+      <h1>CGPA Dashboard</h1>
+      <p>Log every semester's subjects, credits and grades to track your running CGPA. Set a goal, watch your progress ring fill up, and flip on Projection Mode to plan the grades you need from here to graduation.</p>
+    </div>
+    <div class="header-controls">
+      <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle dark mode" aria-label="Toggle dark mode">
+        <svg id="sunIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+        <svg id="moonIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <span id="themeLabel">Light</span>
+      </button>
+      <div class="mode-panel">
+        <div class="txt">
+          <strong>🚀 Projection Mode</strong>
+          <span>Model semesters ahead</span>
+        </div>
+        <div class="switch" id="whatifSwitch" onclick="toggleWhatIf()"><div class="knob"></div></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="stats-row">
+    <div class="stat-chip">
+      <div class="stat-icon purple">📚</div>
+      <div><div class="stat-num" id="statSemesters">0</div><div class="stat-label">Semesters logged</div></div>
+    </div>
+    <div class="stat-chip">
+      <div class="stat-icon pink">📝</div>
+      <div><div class="stat-num" id="statSubjects">0</div><div class="stat-label">Subjects tracked</div></div>
+    </div>
+    <div class="stat-chip">
+      <div class="stat-icon teal">⭐</div>
+      <div><div class="stat-num" id="statBest">0.00</div><div class="stat-label">Best SGPA yet</div></div>
+    </div>
+    <div class="stat-chip">
+      <div class="stat-icon amber">🎯</div>
+      <div><div class="stat-num" id="statCredits">0</div><div class="stat-label">Credits earned</div></div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div id="semesters"></div>
+      <div class="add-sem-bar">
+        <button class="add-sem" onclick="addSemester(false)">➕ Add semester</button>
+        <button class="add-projection-sem" onclick="addSemester(true)">🚀 Add projected semester</button>
+      </div>
+    </div>
+
+    <div class="sidebar">
+      <div class="summary-card">
+        <div class="card-label">Current CGPA</div>
+        <div class="goal-row">
+          🎯 Goal <input type="number" id="goalInput" min="0" max="10" step="0.1" value="8.5" oninput="setGoal(this.value)">
+        </div>
+        <div class="gauge-wrap">
+          <svg viewBox="0 0 160 160" width="168" height="168">
+            <circle class="gauge-track" cx="80" cy="80" r="70"></circle>
+            <circle class="gauge-fill" id="cgpaGauge" cx="80" cy="80" r="70" stroke-dasharray="439.8" stroke-dashoffset="439.8"></circle>
+            <line class="gauge-goal-marker" id="goalMarker" x1="80" y1="14" x2="80" y2="26"></line>
+          </svg>
+          <div class="gauge-center">
+            <div class="num" id="cgpaValue">0.00</div>
+            <div class="out-of">out of 10</div>
+          </div>
+        </div>
+        <div class="standing mid" id="rankTag">No grades logged yet</div>
+        <div class="encourage" id="encourageMsg">Add your first subject to get started 👋</div>
+        <div class="credits-line" id="creditsValue">0 credits logged</div>
+      </div>
+
+      <div class="summary-card proj-card" id="projCard">
+        <div class="card-label">Projected at Graduation</div>
+        <div class="gauge-wrap">
+          <svg viewBox="0 0 160 160" width="122" height="122">
+            <circle class="gauge-track" cx="80" cy="80" r="70"></circle>
+            <circle class="gauge-fill" id="projGauge" cx="80" cy="80" r="70" stroke-dasharray="439.8" stroke-dashoffset="439.8"></circle>
+          </svg>
+          <div class="gauge-center">
+            <div class="num" id="projValue">0.00</div>
+            <div class="out-of">out of 10</div>
+          </div>
+        </div>
+        <div class="standing mid" id="projRankTag"></div>
+        <div class="credits-line" id="projCreditsLine"></div>
+      </div>
+
+      <div class="info-card">
+        <h3>🧭 How this works</h3>
+        <ol>
+          <li>Add a semester and log each subject's <b>credits</b> and <b>grade</b>.</li>
+          <li>Your <b>SGPA</b> shows live at the top of each semester.</li>
+          <li>Real semesters roll into the <b>CGPA ring</b> above — set a goal to see how close you are.</li>
+          <li>Turn on <b>🚀 Projection Mode</b> to add hypothetical semesters and preview your CGPA at graduation.</li>
+        </ol>
+        <details class="scale-key">
+          <summary>🎨 Grade point scale</summary>
+          <div class="scale-grid" id="scaleGrid"></div>
+        </details>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const GRADES = { "O":10, "A+":9, "A":8, "B+":7, "B":6, "C":5, "P":4, "F":0 };
+const CIRC = 439.8;
+
+let state = { semesters: [], goal: 8.5, goalCelebrated: false };
+let idCounter = 1;
+
+// Assign each grade a tier + color so the gradebook reads at a glance.
+function tierFor(points){
+  if (points >= 9) return { key:'great', varName:'success' };
+  if (points >= 7) return { key:'good', varName:'accent' };
+  if (points >= 5) return { key:'ok', varName:'projection' };
+  return { key:'risk', varName:'warn' };
+}
+
+function newSubject(){ return { id: idCounter++, name: "", credits: 3, grade: "A" }; }
+
+function addSemester(isDraft){
+  const realCount = state.semesters.filter(s => !s.isDraft).length;
+  const draftCount = state.semesters.filter(s => s.isDraft).length;
+  const label = isDraft ? `Projected Semester ${draftCount + 1}` : `Semester ${realCount + 1}`;
+  state.semesters.push({ id: idCounter++, name: label, isDraft, subjects: [newSubject()] });
+  render();
+}
+
+function removeSemester(id){ state.semesters = state.semesters.filter(s => s.id !== id); render(); }
+function addSubject(semId){ state.semesters.find(s => s.id === semId).subjects.push(newSubject()); render(); }
+function removeSubject(semId, subId){
+  const sem = state.semesters.find(s => s.id === semId);
+  sem.subjects = sem.subjects.filter(su => su.id !== subId);
+  render();
+}
+function updateSubject(semId, subId, field, value){
+  const sem = state.semesters.find(s => s.id === semId);
+  const sub = sem.subjects.find(su => su.id === subId);
+  sub[field] = field === "credits" ? parseFloat(value) || 0 : value;
+  render();
+}
+function updateSemName(semId, value){ state.semesters.find(s => s.id === semId).name = value; computeAndPaintStamps(); }
+
+function setGoal(value){
+  state.goal = Math.max(0, Math.min(10, parseFloat(value) || 0));
+  computeAndPaintStamps();
+}
+
+function semGpa(sem){
+  let totalCredits = 0, totalPoints = 0;
+  sem.subjects.forEach(su => {
+    if (su.credits > 0){ totalCredits += su.credits; totalPoints += su.credits * (GRADES[su.grade] ?? 0); }
+  });
+  return totalCredits > 0 ? totalPoints / totalCredits : 0;
+}
+
+function toggleWhatIf(){
+  document.body.classList.toggle('whatif-mode');
+  document.getElementById('whatifSwitch').classList.toggle('on');
+  computeAndPaintStamps();
+}
+
+function classify(cgpa, hasData){
+  if (!hasData) return { text: "No grades logged yet", cls: "mid", note: "Add your first subject to get started 👋" };
+  if (cgpa >= 9) return { text: "Outstanding", cls: "good", note: "You're topping the charts! Keep it up 🌟" };
+  if (cgpa >= 8) return { text: "Excellent", cls: "good", note: "Strong work — you're in great shape 🎉" };
+  if (cgpa >= 7) return { text: "Very good", cls: "good", note: "Nice and steady — keep the momentum 💪" };
+  if (cgpa >= 6) return { text: "Good standing", cls: "mid", note: "Solid! A little push gets you higher 📈" };
+  if (cgpa >= 5) return { text: "Average", cls: "mid", note: "You're passing — let's aim a bit higher 🙂" };
+  return { text: "Needs attention", cls: "low", note: "Tough patch — reach out to a mentor or advisor 🤝" };
+}
+
+function paintGauge(gaugeEl, value){
+  const fraction = Math.max(0, Math.min(1, value / 10));
+  gaugeEl.style.strokeDashoffset = (CIRC * (1 - fraction)).toFixed(1);
+}
+
+function paintGoalMarker(){
+  const fraction = Math.max(0, Math.min(1, state.goal / 10));
+  const deg = fraction * 360;
+  document.getElementById('goalMarker').setAttribute('transform', `rotate(${deg} 80 80)`);
+}
+
+function fireConfetti(){
+  const colors = ['#3457d5','#17a672','#d68a17','#8b5cf6','#ec4899','#0d9488'];
+  for (let i = 0; i < 40; i++){
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+    el.style.animationDuration = (2 + Math.random() * 1.5) + 's';
+    el.style.opacity = 1;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3600);
+  }
+}
+
+function computeAndPaintStamps(){
+  const realSemesters = state.semesters.filter(s => !s.isDraft);
+  const draftSemesters = state.semesters.filter(s => s.isDraft);
+
+  let realCredits = 0, realPoints = 0, subjectCount = 0, bestSgpa = 0;
+  realSemesters.forEach(sem => {
+    const g = semGpa(sem);
+    if (g > bestSgpa) bestSgpa = g;
+    sem.subjects.forEach(su => {
+      subjectCount++;
+      if (su.credits > 0){ realCredits += su.credits; realPoints += su.credits * (GRADES[su.grade] ?? 0); }
+    });
+  });
+  const cgpa = realCredits > 0 ? (realPoints / realCredits) : 0;
+
+  document.getElementById('cgpaValue').textContent = cgpa.toFixed(2);
+  document.getElementById('creditsValue').textContent = `${realCredits} credit${realCredits === 1 ? '' : 's'} logged`;
+  paintGauge(document.getElementById('cgpaGauge'), cgpa);
+  paintGoalMarker();
+
+  document.getElementById('statSemesters').textContent = realSemesters.length;
+  document.getElementById('statSubjects').textContent = subjectCount;
+  document.getElementById('statBest').textContent = bestSgpa.toFixed(2);
+  document.getElementById('statCredits').textContent = realCredits;
+
+  const rank = classify(cgpa, realCredits > 0);
+  const rankEl = document.getElementById('rankTag');
+  rankEl.textContent = rank.text;
+  rankEl.className = 'standing ' + rank.cls;
+  document.getElementById('encourageMsg').textContent = rank.note;
+
+  if (realCredits > 0 && cgpa >= state.goal && !state.goalCelebrated){
+    state.goalCelebrated = true;
+    fireConfetti();
+  } else if (cgpa < state.goal){
+    state.goalCelebrated = false;
+  }
+
+  const isWhatIf = document.body.classList.contains('whatif-mode');
+  const projCard = document.getElementById('projCard');
+  if (isWhatIf && draftSemesters.length > 0){
+    let draftCredits = 0, draftPoints = 0;
+    draftSemesters.forEach(sem => sem.subjects.forEach(su => {
+      if (su.credits > 0){ draftCredits += su.credits; draftPoints += su.credits * (GRADES[su.grade] ?? 0); }
+    }));
+    const totalCredits = realCredits + draftCredits;
+    const projected = totalCredits > 0 ? (realPoints + draftPoints) / totalCredits : 0;
+
+    document.getElementById('projValue').textContent = projected.toFixed(2);
+    document.getElementById('projCreditsLine').textContent = `across ${totalCredits} credits`;
+    paintGauge(document.getElementById('projGauge'), projected);
+
+    const projRank = classify(projected, totalCredits > 0);
+    const projRankEl = document.getElementById('projRankTag');
+    projRankEl.textContent = projRank.text;
+    projRankEl.className = 'standing ' + projRank.cls;
+
+    projCard.style.display = 'block';
+  } else {
+    projCard.style.display = 'none';
+  }
+}
+
+function gradeOptions(selected){
+  return Object.keys(GRADES).map(g =>
+    `<option value="${g}" ${g === selected ? 'selected' : ''}>${g}</option>`
+  ).join('');
+}
+
+const TRASH_ICON = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>`;
+
+function gradeSelectStyle(grade){
+  const tier = tierFor(GRADES[grade] ?? 0);
+  return `background: var(--${tier.varName}-tint); color: var(--${tier.varName});`;
+}
+
+function render(){
+  const container = document.getElementById('semesters');
+  container.innerHTML = state.semesters.map(sem => {
+    const gpa = semGpa(sem);
+    const tier = tierFor(gpa);
+    const rows = sem.subjects.map(su => `
+      <tr>
+        <td><input type="text" placeholder="Subject name" value="${su.name.replace(/"/g,'&quot;')}"
+             oninput="updateSubject(${sem.id}, ${su.id}, 'name', this.value)"></td>
+        <td class="cred-col"><input type="number" min="0" step="0.5" value="${su.credits}"
+             oninput="updateSubject(${sem.id}, ${su.id}, 'credits', this.value)"></td>
+        <td class="grade-col"><select style="${gradeSelectStyle(su.grade)}" onchange="updateSubject(${sem.id}, ${su.id}, 'grade', this.value)">
+             ${gradeOptions(su.grade)}
+           </select></td>
+        <td class="points-col">${((GRADES[su.grade] ?? 0) * su.credits).toFixed(1)}</td>
+        <td class="del-col"><button class="del-btn" onclick="removeSubject(${sem.id}, ${su.id})" title="Remove subject">${TRASH_ICON}</button></td>
+      </tr>
+    `).join('');
+
+    const tierClass = sem.isDraft ? 'draft' : (gpa > 0 ? `tier-${tier.key === 'great' ? 'great' : (tier.key === 'risk' ? 'risk' : '')}` : '');
+
+    return `
+      <div class="semester ${tierClass}">
+        <div class="sem-head">
+          <div class="sem-title-row">
+            <input class="sem-name" value="${sem.name.replace(/"/g,'&quot;')}" oninput="updateSemName(${sem.id}, this.value)">
+            ${sem.isDraft ? '<span class="badge">🚀 Projected</span>' : ''}
+          </div>
+          <div style="display:flex; align-items:center; gap:14px;">
+            <div class="sem-gpa">SGPA <b>${gpa.toFixed(2)}</b></div>
+            <button class="remove-sem" onclick="removeSemester(${sem.id})">Remove</button>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Subject</th><th>Credits</th><th>Grade</th><th>Points</th><th></th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <div class="sem-actions">
+          <button class="add-row" onclick="addSubject(${sem.id})">➕ Add subject</button>
+        </div>
+      </div>
+    `;
+  }).join('') || `<div class="empty-state">🎒 No semesters yet — add one to start tracking your CGPA.</div>`;
+
+  computeAndPaintStamps();
+}
+
+function buildScaleGrid(){
+  const grid = document.getElementById('scaleGrid');
+  grid.innerHTML = Object.entries(GRADES).map(([g, p]) => {
+    const tier = tierFor(p);
+    return `<div class="scale-pill" style="background:var(--${tier.varName}-tint); color:var(--${tier.varName});">${g} = ${p}</div>`;
+  }).join('');
+}
+
+function toggleTheme(){
+  const root = document.documentElement;
+  const isDark = root.getAttribute('data-theme') === 'dark';
+  root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('sunIcon').style.display = isDark ? 'block' : 'none';
+  document.getElementById('moonIcon').style.display = isDark ? 'none' : 'block';
+  document.getElementById('themeLabel').textContent = isDark ? 'Light' : 'Dark';
+}
+
+if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches){
+  document.documentElement.setAttribute('data-theme', 'dark');
+  window.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('sunIcon').style.display = 'none';
+    document.getElementById('moonIcon').style.display = 'block';
+    document.getElementById('themeLabel').textContent = 'Dark';
+  });
+}
+
+buildScaleGrid();
+addSemester(false);
+</script>
+</body>
+</html>
