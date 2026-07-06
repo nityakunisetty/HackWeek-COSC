@@ -468,7 +468,32 @@ function updateSubject(semId, subId, field, value){
   const sem = state.semesters.find(s => s.id === semId);
   const sub = sem.subjects.find(su => su.id === subId);
   sub[field] = field === "credits" ? parseFloat(value) || 0 : value;
-  render();
+
+  // Grade changes come from a <select onchange>, which only fires once per
+  // selection, so a full re-render (to repaint the colored pill) is safe.
+  if (field === 'grade'){
+    render();
+    return;
+  }
+
+  // Name/credits fire on every keystroke — rebuilding the whole list here
+  // would steal focus from the input after each character. Instead, patch
+  // just the numbers that changed and leave the DOM (and focus) alone.
+  const pointsEl = document.getElementById(`points-${sem.id}-${sub.id}`);
+  if (pointsEl) pointsEl.textContent = ((GRADES[sub.grade] ?? 0) * sub.credits).toFixed(1);
+
+  const sgpaEl = document.getElementById(`sgpa-${sem.id}`);
+  if (sgpaEl) sgpaEl.textContent = semGpa(sem).toFixed(2);
+
+  const semEl = document.getElementById(`sem-${sem.id}`);
+  if (semEl){
+    const gpa = semGpa(sem);
+    const tier = tierFor(gpa);
+    let tierClass = sem.isDraft ? 'draft' : (gpa > 0 ? (tier.key === 'great' ? 'tier-great' : (tier.key === 'risk' ? 'tier-risk' : '')) : '');
+    semEl.className = 'semester ' + tierClass;
+  }
+
+  computeAndPaintStamps();
 }
 function updateSemName(semId, value){ state.semesters.find(s => s.id === semId).name = value; computeAndPaintStamps(); }
 
@@ -616,7 +641,7 @@ function render(){
         <td class="grade-col"><select style="${gradeSelectStyle(su.grade)}" onchange="updateSubject(${sem.id}, ${su.id}, 'grade', this.value)">
              ${gradeOptions(su.grade)}
            </select></td>
-        <td class="points-col">${((GRADES[su.grade] ?? 0) * su.credits).toFixed(1)}</td>
+        <td class="points-col" id="points-${sem.id}-${su.id}">${((GRADES[su.grade] ?? 0) * su.credits).toFixed(1)}</td>
         <td class="del-col"><button class="del-btn" onclick="removeSubject(${sem.id}, ${su.id})" title="Remove subject">${TRASH_ICON}</button></td>
       </tr>
     `).join('');
@@ -624,14 +649,14 @@ function render(){
     const tierClass = sem.isDraft ? 'draft' : (gpa > 0 ? `tier-${tier.key === 'great' ? 'great' : (tier.key === 'risk' ? 'risk' : '')}` : '');
 
     return `
-      <div class="semester ${tierClass}">
+      <div class="semester ${tierClass}" id="sem-${sem.id}">
         <div class="sem-head">
           <div class="sem-title-row">
             <input class="sem-name" value="${sem.name.replace(/"/g,'&quot;')}" oninput="updateSemName(${sem.id}, this.value)">
             ${sem.isDraft ? '<span class="badge">🚀 Projected</span>' : ''}
           </div>
           <div style="display:flex; align-items:center; gap:14px;">
-            <div class="sem-gpa">SGPA <b>${gpa.toFixed(2)}</b></div>
+            <div class="sem-gpa">SGPA <b id="sgpa-${sem.id}">${gpa.toFixed(2)}</b></div>
             <button class="remove-sem" onclick="removeSemester(${sem.id})">Remove</button>
           </div>
         </div>
