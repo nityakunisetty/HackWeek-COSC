@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soundboard</title>
+    <!-- Google Fonts for premium typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="glow-bg"></div>
+    <div class="scanlines"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header>
+            <div class="logo-area">
+                <span class="logo-badge">SYSTEM ACTIVE</span>
+                <h1>SOUNDBOARD</h1>
+                <p class="subtitle">High-fidelity Web Audio Synthesizer & Soundboard</p>
+            </div>
+            <div class="visualizer-container">
+                <canvas id="visualizer"></canvas>
+            </div>
+        </header>
+
+        <!-- Category Filters -->
+        <div class="filter-bar">
+            <button class="filter-btn active" data-filter="all">All Channels</button>
+            <button class="filter-btn" data-filter="retro">Retro Gaming</button>
+            <button class="filter-btn" data-filter="ambient">Synth & Drone</button>
+            <button class="filter-btn" data-filter="fx">FX & Utility</button>
+        </div>
+
+        <!-- Soundboard Grid -->
+        <main class="soundboard-grid">
+            <!-- 1. Laser Shoot -->
+            <div class="sound-card" data-sound="laser" data-category="fx" data-key="Q">
+                <div class="card-glow"></div>
+                <div class="key-hint">Q</div>
+                <div class="card-content">
+                    <div class="icon-wrapper">
+                        <i data-lucide="zap"></i>
+                    </div>
+                    <h3>Laser Shoot</h3>
+                    <p>Arcade frequency sweep down</p>
+                    <span class="badge badge-fx">FX</span>
+                </div>
+            </div>
+
+            <!-- 2. Coin Collect -->
+            <div class="sound-card" data-sound="coin" data-category="retro" data-key="W">
+                <div class="card-glow"></div>
+                <div class="key-hint">W</div>
+                <div class="card-content">
+                    <div class="icon-wrapper">
+                        <i data-lucide="coins"></i>
+                    </div>
+                    <h3>Coin Collect</h3>
+                    <p>8-bit dual-tone chime</p>
+                    <span class="badge badge-retro">Retro</span>
+                </div>
+            </div>
+
+            <!-- 3. Explosion -->
+            <div class="sound-card" data-sound="explosion" data-category="fx" data-key="E">
+                <div class="card-glow"></div>
+                <div class="key-hint">E</div>
+                <div class="card-content">
+                    <div class="icon-wrapper">
+                        <i data-lucide="bomb"></i>
+                    </div>
+                    <h3>Explosion</h3>
+                    <p>Filtered white noise blast</p>
+                    <span class="badge badge-fx">FX</span>
+                </div>
+            </div>
+
+            <!-- 4. Power Up -->
+            <div class="sound-card" data-sound="powerup" data-category="retro" data-key="R">
+                <div class="card-glow"></div>
+                <div class="key-hint">R</div>
+                <div class="card-content">
+                    <div class="icon-wrapper">
+                        <i data-lucide="sparkles"></i>
+                    </div>
+                    <h3>Power Up</h3>
+                    <p>Arpeggiated frequency rise</p>
+                    <span class="badge badge-retro">Retro</span>
+                </div>
+            </div>
+
+            <!-- 5. Level Up -->
+            <div class="sound-card" data-sound="levelup" data-category="retro" data-key="T">
+                <div class="card-glow"></div>
+                <div class="key-hint">T</div>
+                <div class="card-content">
+                    <div class="icon-wrapper">
+                        <i data-lucide="trophy"></i>
+                    </div>
+                    <h3>Level Up</h3>
+                    <p>Ascending major triad chord</p>
+                    <span class="badge badge-retro">Retro</span>
+                </div>
+            </div>
+
+            <!-- 6. Retro Jump -->
+            <div class="sound-card" data-sound="jump" data-category="retro" data-key="Y">
+                <div class="card-glow"></div>
+                <div class="key-hint">Y</div>
+                <div class="card-content">
+                    <div class="icon-wrapper">
+                        <i data-lucide="chevrons-up"></i>
+                    </div>
+                    <h3>Retro Jump</h3>
+                    <p>Fast upward pitch bend</p>
+                    <span class="badge badge-retro">Retro</span>
+                </div>
+            </div>
+
+            <!-- 7. Ambient Pad -->
+            <div class="sound-card" data-sound="pad" data-category="ambient" data-key="U">
+                <div class="card-glow"></div>
+                <div class="key-hint">U</div>
+                <div class="card-content">
+                    <div class="icon-wrapper">
+                        <i data-lucide="waves"></i>
+                    </div>
+                    <h3>Ambient Pad</h3>
+                    <p>Lush, warm sweeping drone</p>
+                    <span class="badge badge-ambient">Ambient</span>
+                </div>
+            </div>
+
+            <!-- 8. Cyber Hum -->
+            <div class="sound-card" data-sound="cyberhum" data-category="ambient" data-key="I">
+                <div class="card-glow"></div>
+                <div class="key-hint">I</div>
+                <div class="card-content">
+                    <div class="icon-wrapper">
+                        <i data-lucide="cpu"></i>
+                    </div>
+                    <h3>Cyber Hum</h3>
+                    <p>Deep modulated low-end hum</p>
+                    <span class="badge badge-ambient">Ambient</span>
+                </div>
+            </div>
+
+            <!-- 9. Alarm Siren -->
+            <div class="sound-card" data-sound="alarm" data-category="fx" data-key="O">
+                <div class="card-glow"></div>
+                <div class="key-hint">O</div>
+                <div class="card-content">
+                    <div class="icon-wrapper">
+                        <i data-lucide="bell-ring"></i>
+                    </div>
+                    <h3>Alarm Siren</h3>
+                    <p>Alternating warning frequency</p>
+                    <span class="badge badge-fx">FX</span>
+                </div>
+            </div>
+
+            <!-- 10. Teleport -->
+            <div class="sound-card" data-sound="teleport" data-category="fx" data-key="P">
+                <div class="card-glow"></div>
+                <div class="key-hint">P</div>
+                <div class="card-content">
+                    <div class="icon-wrapper">
+                        <i data-lucide="shrink"></i>
+                    </div>
+                    <h3>Teleport</h3>
+                    <p>Swept-frequency FM sweep</p>
+                    <span class="badge badge-fx">FX</span>
+                </div>
+            </div>
+
+            <!-- 11. Synth Kick -->
+            <div class="sound-card" data-sound="kick" data-category="fx" data-key="A">
+                <div class="card-glow"></div>
+                <div class="key-hint">A</div>
+                <div class="card-content">
+                    <div class="icon-wrapper">
+                        <i data-lucide="disc"></i>
+                    </div>
+                    <h3>Synth Kick</h3>
+                    <p>Deep punchy pitch-decay kick</p>
+                    <span class="badge badge-fx">FX</span>
+                </div>
+            </div>
+
+            <!-- 12. Chime Bell -->
+            <div class="sound-card" data-sound="chime" data-category="ambient" data-key="S">
+                <div class="card-glow"></div>
+                <div class="key-hint">S</div>
+                <div class="card-content">
+                    <div class="icon-wrapper">
+                        <i data-lucide="music"></i>
+                    </div>
+                    <h3>Chime Bell</h3>
+                    <p>Warm decaying bell resonance</p>
+                    <span class="badge badge-ambient">Ambient</span>
+                </div>
+            </div>
+        </main>
+
+        <!-- Master Controller Bar -->
+        <footer class="controls-bar">
+            <div class="control-group volume-group">
+                <div class="control-label">
+                    <i data-lucide="volume-2"></i>
+                    <span>MASTER VOLUME</span>
+                    <span id="volume-val" class="value-display">80%</span>
+                </div>
+                <input type="range" id="volume-slider" min="0" max="100" value="80" class="neon-slider">
+            </div>
+
+            <div class="control-group pitch-group">
+                <div class="control-label">
+                    <i data-lucide="sliders"></i>
+                    <span>PITCH BEND</span>
+                    <span id="pitch-val" class="value-display">1.0x</span>
+                </div>
+                <input type="range" id="pitch-slider" min="50" max="200" value="100" class="neon-slider">
+            </div>
+
+            <button id="stop-all-btn" class="stop-btn">
+                <i data-lucide="square"></i>
+                <span>STOP ALL</span>
+            </button>
+        </footer>
+
+        <!-- Info / Legend Section -->
+        <section class="info-section">
+            <div class="info-card">
+                <h4><i data-lucide="keyboard"></i> Keyboard Mode</h4>
+                <p>Press the corresponding letters on your keyboard to trigger sounds instantly. Tap spacebar to trigger the stop all command.</p>
+            </div>
+            <div class="info-card">
+                <h4><i data-lucide="info"></i> Web Audio Synth</h4>
+                <p>Powered by pure browser DSP oscillators and envelope generators. Zero media files required, offering zero latency and clean frequencies.</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- Script Entry -->
+    <script src="app.js"></script>
+    <script>
+        // Initialize lucide icons
+        lucide.createIcons();
+    </script>
+</body>
+</html>
