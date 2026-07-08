@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minimal Habit Tracker</title>
+    <style>
+        :root {
+            --bg: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary: #4a90e2;
+            --success: #2ec4b6;
+            --text: #333;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+        }
+        .container {
+            width: 100%;
+            max-width: 600px;
+        }
+        h1 { text-align: center; color: #2c3e50; }
+        .input-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+        }
+        input:focus { border-color: var(--primary); }
+        button {
+            padding: 12px 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .habit-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .habit-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .habit-title { font-size: 18px; font-weight: bold; }
+        .streak { font-size: 14px; color: #7f8c8d; background: #eef2f3; padding: 4px 10px; border-radius: 20px; }
+        .delete-btn { background: none; color: #e74c3c; padding: 0; font-size: 14px; }
+        .grid-30 {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+        }
+        .day-box {
+            aspect-ratio: 1;
+            background: #f0f0f0;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #aaa;
+            transition: all 0.2s ease;
+        }
+        .day-box.completed {
+            background: var(--success);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🌱 Habit Tracker</h1>
+    
+    <div class="input-section">
+        <input type="text" id="habitInput" placeholder="Enter a new habit (e.g., Read, Meditate)...">
+        <button onclick="addHabit()">Add</button>
+    </div>
+
+    <div id="habitsContainer"></div>
+</div>
+
+<script>
+    // Load habits from localStorage or default to empty array
+    let habits = JSON.parse(localStorage.getItem('habits')) || [];
+
+    function saveAndRender() {
+        localStorage.setItem('habits', JSON.stringify(habits));
+        renderHabits();
+    }
+
+    function addHabit() {
+        const input = document.getElementById('habitInput');
+        if (!input.value.trim()) return;
+
+        const newHabit = {
+            id: Date.now(),
+            name: input.value,
+            history: [] // Stores index numbers of completed days (0 to 29)
+        };
+
+        habits.push(newHabit);
+        input.value = '';
+        saveAndRender();
+    }
+
+    function deleteHabit(id) {
+        habits = habits.filter(h => h.id !== id);
+        saveAndRender();
+    }
+
+    function toggleDay(habitId, dayIndex) {
+        const habit = habits.find(h => h.id === habitId);
+        const index = habit.history.indexOf(dayIndex);
+        
+        if (index > -1) {
+            habit.history.splice(index, 1); // Unmark day
+        } else {
+            habit.history.push(dayIndex); // Mark day
+        }
+        saveAndRender();
+    }
+
+    // A simple current consecutive streak calculator for the 30-day view
+    function calculateStreak(history) {
+        let currentStreak = 0;
+        // Sort history in descending order to check starting from the most recent days
+        const sortedDays = [...history].sort((a, b) => b - a);
+        
+        // Find the maximum day marked
+        if (sortedDays.length === 0) return 0;
+        
+        let expectedDay = sortedDays[0];
+        for (let day of sortedDays) {
+            if (day === expectedDay) {
+                currentStreak++;
+                expectedDay--;
+            } else {
+                break;
+            }
+        }
+        return currentStreak;
+    }
+
+    function renderHabits() {
+        const container = document.getElementById('habitsContainer');
+        container.innerHTML = '';
+
+        habits.forEach(habit => {
+            const streak = calculateStreak(habit.history);
+            
+            // Create Card
+            const card = document.createElement('div');
+            card.className = 'habit-card';
+
+            // Card Header
+            const header = document.createElement('div');
+            header.className = 'habit-header';
+            header.innerHTML = `
+                <div>
+                    <span class="habit-title">${habit.name}</span>
+                    <span class="streak">🔥 ${streak} day streak</span>
+                </div>
+                <button class="delete-btn" onclick="deleteHabit(${habit.id})">Delete</button>
+            `;
+            card.appendChild(header);
+
+            // 30-Day Grid
+            const grid = document.createElement('div');
+            grid.className = 'grid-30';
+
+            for (let i = 1; i <= 30; i++) {
+                const dayBox = document.createElement('div');
+                dayBox.className = `day-box ${habit.history.includes(i) ? 'completed' : ''}`;
+                dayBox.innerText = i;
+                dayBox.onclick = () => toggleDay(habit.id, i);
+                grid.appendChild(dayBox);
+            }
+
+            card.appendChild(grid);
+            container.appendChild(card);
+        });
+    }
+
+    // Initial render when script loads
+    renderHabits();
+</script>
+
+</body>
+</html>
