@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Rock Paper Scissors</title>
+    <!-- Modern typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0d0e15;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --player-color: #00f2fe;
+            --computer-color: #ff007f;
+            --tie-color: #ffd700;
+            --text-color: #f3f4f6;
+            --text-muted: #9ca3af;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: radial-gradient(circle at 10% 20%, rgba(0, 242, 254, 0.06) 0%, transparent 40%),
+                        radial-gradient(circle at 90% 80%, rgba(255, 0, 127, 0.06) 0%, transparent 40%),
+                        var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 500px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 40px 30px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, var(--player-color), var(--computer-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 30px;
+        }
+
+        /* Scoreboard */
+        .scoreboard {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 15px 25px;
+            margin-bottom: 30px;
+        }
+
+        .score-side {
+            flex: 1;
+        }
+
+        .score-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        .score-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            transition: transform 0.2s ease;
+            display: inline-block;
+        }
+
+        #player-score {
+            color: var(--player-color);
+            text-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
+        }
+
+        #computer-score {
+            color: var(--computer-color);
+            text-shadow: 0 0 15px rgba(255, 0, 127, 0.3);
+        }
+
+        .divider {
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            padding: 0 15px;
+        }
+
+        /* Battle Zone */
+        .battle-zone {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-bottom: 35px;
+            gap: 20px;
+        }
+
+        .choice-display {
+            flex: 1;
+            aspect-ratio: 1;
+            max-width: 140px;
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px dashed var(--glass-border);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        .choice-display::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 20px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .choice-display.active-player {
+            border-color: var(--player-color);
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.15);
+        }
+
+        .choice-display.active-computer {
+            border-color: var(--computer-color);
+            box-shadow: 0 0 20px rgba(255, 0, 127, 0.15);
+        }
+
+        .vs-badge {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Status & Results */
+        .status {
+            font-size: 1.3rem;
+            font-weight: 600;
+            min-height: 40px;
+            margin-bottom: 35px;
+            transition: all 0.3s ease;
+        }
+
+        .status.win {
+            color: var(--player-color);
+            text-shadow: 0 0 15px rgba(0, 242, 254, 0.4);
+        }
+
+        .status.lose {
+            color: var(--computer-color);
+            text-shadow: 0 0 15px rgba(255, 0, 127, 0.4);
+        }
+
+        .status.tie {
+            color: var(--tie-color);
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.4);
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        .btn-choice {
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            border: 1px solid var(--glass-border);
+            background: var(--glass-bg);
+            font-size: 2.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-choice:hover {
+            transform: translateY(-5px) scale(1.08);
+            border-color: rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.06);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-choice:active {
+            transform: translateY(-1px) scale(0.96);
+        }
+
+        /* Reset Button */
+        .btn-reset {
+            font-family: 'Outfit', sans-serif;
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            color: var(--text-muted);
+            padding: 10px 24px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-reset:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.15);
+            color: var(--text-color);
+        }
+
+        .btn-reset:active {
+            transform: scale(0.97);
+        }
+
+        /* Animations */
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes cardPop {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .score-pop {
+            animation: pop 0.3s ease-out;
+        }
+
+        .pop-anim {
+            animation: cardPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @media (max-width: 480px) {
+            .game-container {
+                padding: 30px 20px;
+            }
+            h1 {
+                font-size: 1.8rem;
+            }
+            .choice-display {
+                font-size: 3rem;
+            }
+            .btn-choice {
+                width: 65px;
+                height: 65px;
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>ROCK PAPER SCISSORS</h1>
+
+        <!-- Scoreboard -->
+        <div class="scoreboard">
+            <div class="score-side">
+                <div class="score-label">Player</div>
+                <div id="player-score" class="score-number">0</div>
+            </div>
+            <div class="divider">VS</div>
+            <div class="score-side">
+                <div class="score-label">Computer</div>
+                <div id="computer-score" class="score-number">0</div>
+            </div>
+        </div>
+
+        <!-- Battle Zone -->
+        <div class="battle-zone">
+            <div id="player-card" class="choice-display">❓</div>
+            <div class="vs-badge">VS</div>
+            <div id="computer-card" class="choice-display">❓</div>
+        </div>
+
+        <!-- Game feedback status -->
+        <div id="status" class="status">Make your move!</div>
+
+        <!-- Player controls -->
+        <div class="controls">
+            <button onclick="makeChoice('rock')" class="btn-choice" aria-label="Rock">🪨</button>
+            <button onclick="makeChoice('paper')" class="btn-choice" aria-label="Paper">📄</button>
+            <button onclick="makeChoice('scissors')" class="btn-choice" aria-label="Scissors">✂️</button>
+        </div>
+
+        <!-- Reset option -->
+        <button onclick="resetGame()" class="btn-reset">Reset Score</button>
+    </div>
+
+    <script>
+        const choices = ['rock', 'paper', 'scissors'];
+        const emojiMap = { rock: '🪨', paper: '📄', scissors: '✂️' };
+        let score = { player: 0, computer: 0 };
+        let audioCtx;
+
+        // Initialize AudioContext on first user interaction
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        // Programmatic sound synth to keep code minimal and zero-asset
+        function playTone(freq, type, duration, delay = 0) {
+            try {
+                initAudio();
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+                
+                gain.gain.setValueAtTime(0.06, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + duration);
+            } catch (e) {
+                console.warn('Audio play failed:', e);
+            }
+        }
+
+        function playWin() {
+            playTone(523.25, 'sine', 0.15); // C5
+            playTone(659.25, 'sine', 0.15, 0.08); // E5
+            playTone(783.99, 'sine', 0.3, 0.16); // G5
+        }
+
+        function playLoss() {
+            playTone(220, 'sawtooth', 0.18); // A3
+            playTone(174.61, 'sawtooth', 0.28, 0.12); // F3
+        }
+
+        function playTie() {
+            playTone(349.23, 'triangle', 0.15); // F4
+            playTone(349.23, 'triangle', 0.15, 0.1);
+        }
+
+        function playClick() {
+            playTone(600, 'sine', 0.06);
+        }
+
+        function playReset() {
+            playTone(300, 'sine', 0.08);
+            playTone(450, 'sine', 0.08, 0.06);
+            playTone(600, 'sine', 0.15, 0.12);
+        }
+
+        function makeChoice(playerChoice) {
+            playClick();
+            
+            const computerChoice = choices[Math.floor(Math.random() * choices.length)];
+            
+            const pCard = document.getElementById('player-card');
+            const cCard = document.getElementById('computer-card');
+            
+            // Apply choice visualizations
+            pCard.textContent = emojiMap[playerChoice];
+            cCard.textContent = emojiMap[computerChoice];
+            
+            pCard.className = 'choice-display active-player';
+            cCard.className = 'choice-display active-computer';
+            
+            // Force animation reset
+            pCard.classList.remove('pop-anim');
+            cCard.classList.remove('pop-anim');
+            void pCard.offsetWidth;
+            pCard.classList.add('pop-anim');
+            cCard.classList.add('pop-anim');
+            
+            let result = '';
+            const statusEl = document.getElementById('status');
+            
+            // Game logic
+            if (playerChoice === computerChoice) {
+                result = "It's a tie!";
+                statusEl.className = 'status tie';
+                playTie();
+            } else if (
+                (playerChoice === 'rock' && computerChoice === 'scissors') ||
+                (playerChoice === 'paper' && computerChoice === 'rock') ||
+                (playerChoice === 'scissors' && computerChoice === 'paper')
+            ) {
+                result = 'You win!';
+                score.player++;
+                statusEl.className = 'status win';
+                animateScore('player-score');
+                playWin();
+            } else {
+                result = 'Computer wins!';
+                score.computer++;
+                statusEl.className = 'status lose';
+                animateScore('computer-score');
+                playLoss();
+            }
+            
+            statusEl.textContent = result;
+            document.getElementById('player-score').textContent = score.player;
+            document.getElementById('computer-score').textContent = score.computer;
+        }
+
+        function animateScore(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('score-pop');
+            void el.offsetWidth;
+            el.classList.add('score-pop');
+        }
+
+        function resetGame() {
+            playReset();
+            score.player = 0;
+            score.computer = 0;
+            
+            document.getElementById('player-score').textContent = 0;
+            document.getElementById('computer-score').textContent = 0;
+            
+            const statusEl = document.getElementById('status');
+            statusEl.textContent = 'Make your move!';
+            statusEl.className = 'status';
+            
+            const pCard = document.getElementById('player-card');
+            const cCard = document.getElementById('computer-card');
+            
+            pCard.textContent = '❓';
+            cCard.textContent = '❓';
+            pCard.className = 'choice-display';
+            cCard.className = 'choice-display';
+        }
+    </script>
+</body>
+</html>
