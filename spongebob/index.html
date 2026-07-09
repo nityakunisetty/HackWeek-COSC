@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpongeBob SquarePants - Pure CSS Art</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Premium Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chewy&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="art-gallery">
+    <header class="gallery-header">
+      <h1>SpongeBob SquarePants</h1>
+      <p class="subtitle">Pure HTML &amp; CSS Portrait</p>
+    </header>
+
+    <div class="canvas-container">
+      <div class="canvas" id="spongebob-canvas">
+        <!-- BACKGROUND: Bikini Bottom Underwater -->
+        <div class="background-ocean">
+          <!-- Sunrays shining down -->
+          <div class="sunrays">
+            <div class="ray ray-1"></div>
+            <div class="ray ray-2"></div>
+            <div class="ray ray-3"></div>
+          </div>
+          
+          <!-- Iconic Bikini Bottom Flower Clouds -->
+          <div class="flower-clouds">
+            <div class="flower flower-1">
+              <div class="petal p1"></div><div class="petal p2"></div><div class="petal p3"></div>
+              <div class="petal p4"></div><div class="petal p5"></div><div class="center"></div>
+            </div>
+            <div class="flower flower-2">
+              <div class="petal p1"></div><div class="petal p2"></div><div class="petal p3"></div>
+              <div class="petal p4"></div><div class="petal p5"></div><div class="center"></div>
+            </div>
+          </div>
+
+          <!-- Sandy Sea Bed -->
+          <div class="sea-bed">
+            <div class="sand-dune dune-1"></div>
+            <div class="sand-dune dune-2"></div>
+          </div>
+          
+          <!-- Ambient Floating Bubbles -->
+          <div class="ambient-bubbles">
+            <div class="abubble ab-1"></div>
+            <div class="abubble ab-2"></div>
+            <div class="abubble ab-3"></div>
+            <div class="abubble ab-4"></div>
+            <div class="abubble ab-5"></div>
+          </div>
+        </div>
+
+        <!-- GIANT BLOWN BUBBLE -->
+        <div class="bubble-blow-container" id="bubble-blow-container">
+          <div class="blown-bubble" id="blown-bubble">
+            <div class="bubble-shimmer"></div>
+          </div>
+        </div>
+
+        <!-- CHARACTER: SpongeBob SquarePants -->
+        <div class="spongebob-character" id="spongebob">
+          <!-- Main Sponge Yellow Body -->
+          <div class="sponge-body">
+            <!-- Wavy edge bumps (to make it look organic and wavy) -->
+            <div class="sponge-bumps">
+              <div class="bump-t bt-1"></div><div class="bump-t bt-2"></div><div class="bump-t bt-3"></div><div class="bump-t bt-4"></div>
+              <div class="bump-l bl-1"></div><div class="bump-l bl-2"></div><div class="bump-l bl-3"></div><div class="bump-l bl-4"></div>
+              <div class="bump-r br-1"></div><div class="bump-r br-2"></div><div class="bump-r br-3"></div><div class="bump-r br-4"></div>
+              <div class="bump-b bb-1"></div><div class="bump-b bb-2"></div><div class="bump-b bb-3"></div><div class="bump-b bb-4"></div>
+            </div>
+
+            <!-- Porous Craters -->
+            <div class="craters">
+              <div class="crater c-1"></div>
+              <div class="crater c-2"></div>
+              <div class="crater c-3"></div>
+              <div class="crater c-4"></div>
+              <div class="crater c-5"></div>
+              <div class="crater c-6"></div>
+              <div class="crater c-7"></div>
+              <div class="crater c-8"></div>
+              <div class="crater c-9"></div>
+            </div>
+
+            <!-- Face Features -->
+            <div class="face">
+              <!-- Eyes Container -->
+              <div class="eyes-container">
+                <!-- Left Eye -->
+                <div class="eye left-eye">
+                  <div class="eyelashes">
+                    <span class="lash l1"></span>
+                    <span class="lash l2"></span>
+                    <span class="lash l3"></span>
+                  </div>
+                  <div class="eyelid-top"></div>
+                  <div class="sclera">
+                    <div class="iris">
+                      <div class="pupil">
+                        <div class="glare glare-1"></div>
+                        <div class="glare glare-2"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right Eye -->
+                <div class="eye right-eye">
+                  <div class="eyelashes">
+                    <span class="lash l1"></span>
+                    <span class="lash l2"></span>
+                    <span class="lash l3"></span>
+                  </div>
+                  <div class="eyelid-top"></div>
+                  <div class="sclera">
+                    <div class="iris">
+                      <div class="pupil">
+                        <div class="glare glare-1"></div>
+                        <div class="glare glare-2"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Nose -->
+              <div class="nose"></div>
+
+              <!-- Cheeks & Freckles -->
+              <div class="cheeks">
+                <div class="cheek left-cheek">
+                  <div class="dimple"></div>
+                  <div class="freckles">
+                    <span class="freckle f1"></span>
+                    <span class="freckle f2"></span>
+                    <span class="freckle f3"></span>
+                  </div>
+                </div>
+                <div class="cheek right-cheek">
+                  <div class="dimple"></div>
+                  <div class="freckles">
+                    <span class="freckle f1"></span>
+                    <span class="freckle f2"></span>
+                    <span class="freckle f3"></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Mouth, Teeth & Tongue -->
+              <div class="mouth">
+                <div class="mouth-open">
+                  <div class="tongue"></div>
+                </div>
+                <div class="teeth">
+                  <div class="tooth tooth-1"></div>
+                  <div class="tooth tooth-2"></div>
+                </div>
+                <div class="smile-line left-line"></div>
+                <div class="smile-line right-line"></div>
+              </div>
+
+              <!-- Chin Crease -->
+              <div class="chin">
+                <div class="chin-dimple-1"></div>
+                <div class="chin-dimple-2"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Clothes (Shirt, Tie, Pants) -->
+          <div class="clothes">
+            <!-- White Shirt Layer -->
+            <div class="shirt-white">
+              <div class="collars">
+                <div class="collar left-collar"></div>
+                <div class="collar right-collar"></div>
+              </div>
+              <div class="tie-red">
+                <div class="tie-knot"></div>
+                <div class="tie-tail"></div>
+              </div>
+            </div>
+            
+            <!-- Brown Pants Layer -->
+            <div class="pants-brown">
+              <div class="belt-loops">
+                <span class="loop loop-1"></span>
+                <span class="loop loop-2"></span>
+                <span class="loop loop-3"></span>
+                <span class="loop loop-4"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Limbs & Props -->
+          <div class="limbs">
+            <!-- Left Arm & Bubble Wand -->
+            <div class="arm-container left-arm-container">
+              <div class="sleeve left-sleeve"></div>
+              <div class="arm left-arm">
+                <div class="hand left-hand">
+                  <!-- Bubble Wand Prop -->
+                  <div class="bubble-wand">
+                    <div class="wand-stick"></div>
+                    <div class="wand-ring">
+                      <div class="soap-film"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Arm (Resting on Hip) -->
+            <div class="arm-container right-arm-container">
+              <div class="sleeve right-sleeve"></div>
+              <div class="arm right-arm">
+                <div class="hand right-hand"></div>
+              </div>
+            </div>
+
+            <!-- Legs & Shoes -->
+            <div class="legs-container">
+              <!-- Left Leg -->
+              <div class="leg-wrapper left-leg-wrapper">
+                <div class="pants-sleeve left-pants-sleeve"></div>
+                <div class="leg left-leg"></div>
+                <div class="sock left-sock">
+                  <div class="stripe stripe-blue"></div>
+                  <div class="stripe stripe-red"></div>
+                </div>
+                <div class="shoe left-shoe">
+                  <div class="shoe-heel"></div>
+                  <div class="shoe-body"></div>
+                  <div class="shoe-shine"></div>
+                </div>
+              </div>
+
+              <!-- Right Leg -->
+              <div class="leg-wrapper right-leg-wrapper">
+                <div class="pants-sleeve right-pants-sleeve"></div>
+                <div class="leg right-leg"></div>
+                <div class="sock right-sock">
+                  <div class="stripe stripe-blue"></div>
+                  <div class="stripe stripe-red"></div>
+                </div>
+                <div class="shoe right-shoe">
+                  <div class="shoe-heel"></div>
+                  <div class="shoe-body"></div>
+                  <div class="shoe-shine"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls & Footer -->
+    <footer class="gallery-footer">
+      <p class="quote">"I'm ready! I'm ready! I'm ready!"</p>
+      <div class="controls">
+        <button id="btn-bubble" class="gallery-btn bubble-btn">Blow Bubble</button>
+        <button id="btn-laugh" class="gallery-btn laugh-btn">Jiggle &amp; Laugh</button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const btnBubble = document.getElementById('btn-bubble');
+    const btnLaugh = document.getElementById('btn-laugh');
+    const spongebob = document.getElementById('spongebob');
+    const bubbleContainer = document.getElementById('bubble-blow-container');
+    const blownBubble = document.getElementById('blown-bubble');
+
+    // Blow bubble interaction
+    btnBubble.addEventListener('click', () => {
+      // 1. Move left arm to blow position
+      const leftArmContainer = document.querySelector('.left-arm-container');
+      leftArmContainer.classList.add('blowing-position');
+
+      // 2. Animate bubble appearing, growing, and popping
+      bubbleContainer.style.display = 'block';
+      blownBubble.className = 'blown-bubble'; // reset classes
+      void blownBubble.offsetWidth; // trigger reflow
+      blownBubble.classList.add('animate-bubble');
+
+      // 3. Reset arm position after 1s
+      setTimeout(() => {
+        leftArmContainer.classList.remove('blowing-position');
+      }, 1200);
+
+      // 4. Hide bubble container after animation completes
+      setTimeout(() => {
+        bubbleContainer.style.display = 'none';
+      }, 4000);
+    });
+
+    // Laugh interaction
+    btnLaugh.addEventListener('click', () => {
+      spongebob.classList.add('jiggle-laugh');
+      
+      // Blink eyes rapidly during laugh
+      const eyelids = document.querySelectorAll('.eyelid-top');
+      eyelids.forEach(el => el.classList.add('blinking-fast'));
+
+      setTimeout(() => {
+        spongebob.classList.remove('jiggle-laugh');
+        eyelids.forEach(el => el.classList.remove('blinking-fast'));
+      }, 1500);
+    });
+  </script>
+</body>
+</html>

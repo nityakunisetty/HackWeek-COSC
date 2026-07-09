@@ -1,0 +1,1366 @@
+/* ==========================================================================
+   SPONGEBOB SQUAREPANTS - PURE CSS ART PORTRAIT
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. DESIGN SYSTEM & VARIABLES
+   -------------------------------------------------------------------------- */
+:root {
+  /* Color Palette */
+  --bg-sky-top: #1a9df4;
+  --bg-sky-bottom: #09439c;
+  --sand-top: #ffe395;
+  --sand-bottom: #cca84e;
+  --sponge-yellow: #ffe83b;
+  --sponge-shadow: #e0c51b;
+  --sponge-outline: #8c7804;
+  --crater-green: #90a505;
+  --crater-shadow: #6c7d03;
+  --shirt-white: #ffffff;
+  --pants-brown: #87481f;
+  --pants-outline: #5c2f12;
+  --tie-red: #ea1b25;
+  --shoe-black: #1a1a1a;
+  --shoe-shine: rgba(255, 255, 255, 0.4);
+  --iris-blue: #00a2e8;
+  --pupil-black: #111111;
+  --cheek-red: #ff7f7f;
+  --mouth-cavity: #800714;
+  --tongue-pink: #ff9ebb;
+  --shadow-outline: #222222;
+
+  /* Typography */
+  --font-display: 'Chewy', cursive;
+  --font-sans: 'Outfit', sans-serif;
+  
+  /* Animations */
+  --transition-speed: 0.3s;
+}
+
+/* --------------------------------------------------------------------------
+   2. GENERAL RESET & BASE STYLES
+   -------------------------------------------------------------------------- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #0b0712;
+  color: #ffffff;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem;
+  overflow-x: hidden;
+}
+
+.art-gallery {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 800px;
+}
+
+.gallery-header {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.gallery-header h1 {
+  font-family: var(--font-display);
+  font-size: 3rem;
+  letter-spacing: 0.05em;
+  background: linear-gradient(135deg, var(--sponge-yellow), #f39c12, var(--tie-red));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 0.25rem;
+  text-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.gallery-header .subtitle {
+  font-size: 1rem;
+  color: #a0aec0;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+/* --------------------------------------------------------------------------
+   3. ART CANVAS & BACKGROUND
+   -------------------------------------------------------------------------- */
+.canvas-container {
+  position: relative;
+  background: linear-gradient(135deg, #1c1527, #07040a);
+  padding: 15px;
+  border-radius: 28px;
+  box-shadow: 
+    0 25px 60px -15px rgba(0, 0, 0, 0.8),
+    0 0 0 1px rgba(255, 255, 255, 0.05),
+    inset 0 1px 3px rgba(255, 255, 255, 0.1);
+  margin-bottom: 1.5rem;
+}
+
+.canvas {
+  position: relative;
+  width: 600px;
+  height: 600px;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.6);
+  border: 4px solid #332747;
+}
+
+.background-ocean {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 20%, var(--bg-sky-top) 0%, var(--bg-sky-bottom) 100%);
+  z-index: 1;
+}
+
+/* Sunrays radiating from the top */
+.sunrays {
+  position: absolute;
+  top: -100px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1000px;
+  height: 1000px;
+  pointer-events: none;
+}
+
+.ray {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 120px;
+  height: 800px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.15), transparent);
+  transform-origin: top center;
+  clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+}
+
+.ray-1 { transform: translate(-50%, -50%) rotate(-35deg); }
+.ray-2 { transform: translate(-50%, -50%) rotate(0deg); }
+.ray-3 { transform: translate(-50%, -50%) rotate(35deg); }
+
+/* Sandy Sea Bed */
+.sea-bed {
+  position: absolute;
+  bottom: 0;
+  left: -50px;
+  right: -50px;
+  height: 100px;
+  z-index: 2;
+}
+
+.sand-dune {
+  position: absolute;
+  border-radius: 50%;
+  background: linear-gradient(to bottom, var(--sand-top), var(--sand-bottom));
+  box-shadow: inset 0 8px 10px rgba(255, 255, 255, 0.3);
+}
+
+.dune-1 {
+  width: 450px;
+  height: 160px;
+  bottom: -60px;
+  left: -50px;
+}
+
+.dune-2 {
+  width: 450px;
+  height: 140px;
+  bottom: -70px;
+  right: -50px;
+}
+
+/* Flower Clouds in the Sky */
+.flower-clouds {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.flower {
+  position: absolute;
+  opacity: 0.25;
+}
+
+.flower-1 {
+  top: 40px;
+  left: 60px;
+  transform: scale(0.7) rotate(15deg);
+}
+
+.flower-2 {
+  top: 80px;
+  right: 80px;
+  transform: scale(0.6) rotate(-20deg);
+}
+
+.flower .petal {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  background-color: #ffffff;
+  border-radius: 50%;
+}
+
+.flower .center {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  background-color: #ffeb3b;
+  border-radius: 50%;
+  top: 10px;
+  left: 10px;
+}
+
+.flower .p1 { top: -20px; left: 10px; }
+.flower .p2 { top: 5px; left: 35px; }
+.flower .p3 { top: 35px; left: 20px; }
+.flower .p4 { top: 35px; left: -10px; }
+.flower .p5 { top: 5px; left: -25px; }
+
+/* Floating Ambient Bubbles */
+.ambient-bubbles {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.abubble {
+  position: absolute;
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0.05) 70%, rgba(0, 162, 232, 0.2) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  bottom: -50px;
+  animation: float-bubbles 10s infinite ease-in-out;
+}
+
+.ab-1 { width: 20px; height: 20px; left: 10%; animation-duration: 8s; animation-delay: 0s; }
+.ab-2 { width: 14px; height: 14px; left: 30%; animation-duration: 11s; animation-delay: 2s; }
+.ab-3 { width: 25px; height: 25px; left: 55%; animation-duration: 9s; animation-delay: 1s; }
+.ab-4 { width: 18px; height: 18px; left: 75%; animation-duration: 12s; animation-delay: 4s; }
+.ab-5 { width: 12px; height: 12px; left: 90%; animation-duration: 7s; animation-delay: 3s; }
+
+@keyframes float-bubbles {
+  0% {
+    transform: translateY(0) translateX(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.7;
+  }
+  90% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateY(-700px) translateX(40px);
+    opacity: 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. SPONGEBOB CHARACTER
+   -------------------------------------------------------------------------- */
+.spongebob-character {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 320px;
+  height: 480px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: bottom center;
+}
+
+/* --------------------------------------------------------------------------
+   5. SPONGE BODY & WAVY BUMPS
+   -------------------------------------------------------------------------- */
+.sponge-body {
+  position: relative;
+  width: 240px;
+  height: 270px;
+  background-color: var(--sponge-yellow);
+  border: 5px solid var(--shadow-outline);
+  box-shadow: 
+    inset -10px -10px 0 var(--sponge-shadow),
+    0 12px 24px rgba(0, 0, 0, 0.2);
+  z-index: 5;
+  border-radius: 8% 8% 6% 6% / 10% 10% 8% 8%;
+}
+
+/* Edge Bumps for Organic Wavy Feel */
+.sponge-bumps {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  width: 240px;
+  height: 270px;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.sponge-bumps [class^="bump-"] {
+  position: absolute;
+  background-color: var(--sponge-yellow);
+  border: 5px solid var(--shadow-outline);
+  border-radius: 50%;
+}
+
+/* Top Edge Bumps */
+.bump-t { width: 70px; height: 35px; top: -16px; border-bottom: none; }
+.bt-1 { left: 5px; transform: rotate(-5deg); }
+.bt-2 { left: 60px; transform: rotate(2deg); }
+.bt-3 { left: 115px; transform: rotate(-2deg); }
+.bt-4 { left: 165px; transform: rotate(5deg); }
+
+/* Left Edge Bumps */
+.bump-l { width: 35px; height: 75px; left: -16px; border-right: none; }
+.bl-1 { top: 15px; transform: rotate(10deg); }
+.bl-2 { top: 75px; transform: rotate(-5deg); }
+.bl-3 { top: 135px; transform: rotate(5deg); }
+.bl-4 { top: 195px; transform: rotate(-10deg); }
+
+/* Right Edge Bumps */
+.bump-r { width: 35px; height: 75px; right: -16px; border-left: none; }
+.br-1 { top: 15px; transform: rotate(-10deg); }
+.br-2 { top: 75px; transform: rotate(5deg); }
+.br-3 { top: 135px; transform: rotate(-5deg); }
+.br-4 { top: 195px; transform: rotate(10deg); }
+
+/* Bottom Edge Bumps */
+.bump-b { width: 70px; height: 35px; bottom: -16px; border-top: none; }
+.bb-1 { left: 5px; transform: rotate(5deg); }
+.bb-2 { left: 60px; transform: rotate(-2deg); }
+.bb-3 { left: 115px; transform: rotate(2deg); }
+.bb-4 { left: 165px; transform: rotate(-5deg); }
+
+/* Porous Craters */
+.craters {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.crater {
+  position: absolute;
+  background-color: var(--crater-green);
+  border-radius: 50%;
+  box-shadow: inset 2px 2px 4px var(--crater-shadow);
+  opacity: 0.85;
+}
+
+/* Individual Crater Placements */
+.c-1 { width: 28px; height: 22px; top: 14px; left: 14px; transform: rotate(25deg); }
+.c-2 { width: 18px; height: 18px; top: 40px; left: 35px; }
+.c-3 { width: 32px; height: 26px; top: 18px; right: 24px; transform: rotate(-15deg); }
+.c-4 { width: 22px; height: 16px; top: 50px; right: 18px; transform: rotate(10deg); }
+.c-5 { width: 26px; height: 32px; bottom: 25px; left: 15px; transform: rotate(-20deg); }
+.c-6 { width: 16px; height: 16px; bottom: 50px; left: 38px; }
+.c-7 { width: 30px; height: 24px; bottom: 20px; right: 20px; transform: rotate(35deg); }
+.c-8 { width: 18px; height: 22px; bottom: 55px; right: 40px; }
+.c-9 { width: 24px; height: 20px; top: 120px; left: 15px; transform: rotate(45deg); }
+
+/* --------------------------------------------------------------------------
+   6. SPONGE FACE
+   -------------------------------------------------------------------------- */
+.face {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+}
+
+/* Eyes & Lashes */
+.eyes-container {
+  position: absolute;
+  top: 48px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 150px;
+  height: 75px;
+  display: flex;
+  justify-content: center;
+}
+
+.eye {
+  position: relative;
+  width: 74px;
+  height: 74px;
+  background-color: #ffffff;
+  border: 4px solid var(--shadow-outline);
+  border-radius: 50%;
+  overflow: visible;
+}
+
+/* Eyes overlap at the middle */
+.left-eye {
+  margin-right: -4px;
+  z-index: 3;
+}
+
+.right-eye {
+  margin-left: -4px;
+  z-index: 3;
+}
+
+.sclera {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  position: relative;
+  overflow: hidden;
+}
+
+.iris {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  background-color: var(--iris-blue);
+  border: 2px solid var(--shadow-outline);
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* Eyes look slightly centered (derpy & friendly) */
+.left-eye .iris {
+  transform: translate(-30%, -40%) scale(1.05);
+}
+
+.right-eye .iris {
+  transform: translate(-70%, -40%) scale(1.05);
+}
+
+.pupil {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  background-color: var(--pupil-black);
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.glare {
+  position: absolute;
+  background-color: #ffffff;
+  border-radius: 50%;
+}
+
+.glare-1 {
+  width: 6px;
+  height: 6px;
+  top: 3px;
+  left: 3px;
+}
+
+.glare-2 {
+  width: 3px;
+  height: 3px;
+  bottom: 3px;
+  right: 3px;
+}
+
+/* 3 thick iconic eyelashes per eye */
+.eyelashes {
+  position: absolute;
+  top: -12px;
+  left: 0;
+  right: 0;
+  height: 15px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.lash {
+  position: absolute;
+  width: 6px;
+  height: 14px;
+  background-color: var(--shadow-outline);
+  border-radius: 3px;
+}
+
+.left-eye .l1 { left: 16px; top: 1px; transform: rotate(-25deg); }
+.left-eye .l2 { left: 34px; top: -3px; transform: rotate(0deg); }
+.left-eye .l3 { left: 52px; top: 1px; transform: rotate(25deg); }
+
+.right-eye .l1 { left: 16px; top: 1px; transform: rotate(-25deg); }
+.right-eye .l2 { left: 34px; top: -3px; transform: rotate(0deg); }
+.right-eye .l3 { left: 52px; top: 1px; transform: rotate(25deg); }
+
+/* Blinking eyelids for animation */
+.eyelid-top {
+  position: absolute;
+  top: -74px;
+  left: 0;
+  width: 74px;
+  height: 74px;
+  background-color: var(--sponge-yellow);
+  border-bottom: 4px solid var(--shadow-outline);
+  border-radius: 50%;
+  z-index: 5;
+  transition: top 0.15s ease-in-out;
+  animation: regular-blink 5s infinite;
+}
+
+.right-eye .eyelid-top {
+  animation-delay: 0.1s;
+}
+
+@keyframes regular-blink {
+  0%, 96%, 100% { top: -78px; }
+  98% { top: -4px; }
+}
+
+.eyelid-top.blinking-fast {
+  animation: none;
+  animation: fast-blink 0.3s infinite alternate;
+}
+
+@keyframes fast-blink {
+  0% { top: -78px; }
+  100% { top: -10px; }
+}
+
+/* Nose */
+.nose {
+  position: absolute;
+  top: 96px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-4deg);
+  width: 20px;
+  height: 38px;
+  background-color: var(--sponge-yellow);
+  border: 4px solid var(--shadow-outline);
+  border-radius: 10px 10px 8px 8px;
+  z-index: 12;
+  box-shadow: 
+    0 4px 6px rgba(0, 0, 0, 0.15),
+    inset -3px 0 0 var(--sponge-shadow);
+}
+
+/* Cheeks & Freckles */
+.cheeks {
+  position: absolute;
+  top: 95px;
+  width: 100%;
+  height: 35px;
+  z-index: 4;
+}
+
+.cheek {
+  position: absolute;
+  width: 38px;
+  height: 30px;
+  background-color: var(--cheek-red);
+  border-radius: 50%;
+  opacity: 0.8;
+}
+
+.left-cheek {
+  left: 28px;
+  transform: rotate(-10deg);
+}
+
+.right-cheek {
+  right: 28px;
+  transform: rotate(10deg);
+}
+
+/* Dimple line curve */
+.dimple {
+  position: absolute;
+  width: 32px;
+  height: 20px;
+  border: 3px solid #e03131;
+  border-bottom: none;
+  border-left: none;
+  border-right: none;
+  border-radius: 50% 50% 0 0;
+  top: -12px;
+  left: 3px;
+}
+
+.left-cheek .dimple {
+  transform: rotate(-15deg);
+}
+
+.right-cheek .dimple {
+  transform: rotate(15deg);
+}
+
+/* Freckles */
+.freckles {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.freckle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background-color: #cc0000;
+  border-radius: 50%;
+}
+
+.freckle.f1 { top: 12px; left: 8px; }
+.freckle.f2 { top: 6px; left: 18px; }
+.freckle.f3 { top: 14px; left: 26px; }
+
+/* Mouth, Teeth & Tongue */
+.mouth {
+  position: absolute;
+  top: 108px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 140px;
+  height: 90px;
+  z-index: 2;
+}
+
+.mouth-open {
+  position: absolute;
+  top: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 110px;
+  height: 65px;
+  background-color: var(--mouth-cavity);
+  border: 5px solid var(--shadow-outline);
+  border-radius: 0 0 55px 55px;
+  overflow: hidden;
+  box-shadow: inset 0 8px 10px rgba(0, 0, 0, 0.5);
+}
+
+/* Cute tongue at bottom of mouth cavity */
+.tongue {
+  position: absolute;
+  bottom: -15px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 70px;
+  height: 40px;
+  background-color: var(--tongue-pink);
+  border: 4px solid var(--shadow-outline);
+  border-radius: 50% 50% 0 0;
+}
+
+.tongue::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 3px;
+  height: 12px;
+  background-color: rgba(0, 0, 0, 0.15);
+  border-radius: 2px;
+}
+
+/* Two buck teeth hanging down */
+.teeth {
+  position: absolute;
+  top: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 48px;
+  height: 22px;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+}
+
+.tooth {
+  width: 21px;
+  height: 20px;
+  background-color: #ffffff;
+  border: 4px solid var(--shadow-outline);
+  border-top: none;
+  border-radius: 0 0 4px 4px;
+}
+
+/* Corner Smile Lines */
+.smile-line {
+  position: absolute;
+  width: 25px;
+  height: 18px;
+  border: 4px solid var(--shadow-outline);
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  border-radius: 0 0 50% 50%;
+}
+
+.left-line {
+  left: 2px;
+  top: 8px;
+  transform: rotate(42deg);
+}
+
+.right-line {
+  right: 2px;
+  top: 8px;
+  transform: rotate(-42deg);
+}
+
+/* Chin creases */
+.chin {
+  position: absolute;
+  bottom: 45px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 20px;
+}
+
+.chin-dimple-1, .chin-dimple-2 {
+  position: absolute;
+  width: 22px;
+  height: 10px;
+  border: 3.5px solid var(--sponge-shadow);
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  border-radius: 50%;
+}
+
+.chin-dimple-1 {
+  left: 6px;
+  transform: rotate(8deg);
+}
+
+.chin-dimple-2 {
+  right: 6px;
+  transform: rotate(-8deg);
+}
+
+/* --------------------------------------------------------------------------
+   7. CLOTHING (SHIRT, TIE, PANTS)
+   -------------------------------------------------------------------------- */
+.clothes {
+  position: relative;
+  width: 240px;
+  height: 70px;
+  margin-top: -10px;
+  z-index: 4;
+}
+
+/* White Shirt Layer */
+.shirt-white {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 28px;
+  background-color: var(--shirt-white);
+  border: 5px solid var(--shadow-outline);
+  border-top: none;
+  z-index: 2;
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.05);
+}
+
+/* Collars */
+.collars {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 110px;
+  height: 20px;
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+}
+
+.collar {
+  width: 36px;
+  height: 18px;
+  background-color: var(--shirt-white);
+  border: 4.5px solid var(--shadow-outline);
+}
+
+.left-collar {
+  transform: skewY(20deg);
+  border-radius: 0 0 4px 6px;
+  border-right: none;
+}
+
+.right-collar {
+  transform: skewY(-20deg);
+  border-radius: 0 0 6px 4px;
+  border-left: none;
+}
+
+/* Red Tie */
+.tie-red {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 48px;
+  z-index: 10;
+}
+
+.tie-knot {
+  width: 18px;
+  height: 14px;
+  background-color: var(--tie-red);
+  border: 4px solid var(--shadow-outline);
+  border-radius: 4px;
+  margin: 0 auto;
+}
+
+.tie-tail {
+  width: 22px;
+  height: 32px;
+  background-color: var(--tie-red);
+  border: 4px solid var(--shadow-outline);
+  border-top: none;
+  margin: -4px auto 0;
+  clip-path: polygon(20% 0%, 80% 0%, 100% 70%, 50% 100%, 0% 70%);
+}
+
+/* Brown Pants Layer */
+.pants-brown {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 42px;
+  background-color: var(--pants-brown);
+  border: 5px solid var(--shadow-outline);
+  z-index: 1;
+  box-shadow: 
+    inset -8px -4px 0 var(--pants-shadow),
+    0 4px 8px rgba(0,0,0,0.15);
+}
+
+/* 4 Belt Loops */
+.belt-loops {
+  position: absolute;
+  top: 6px;
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  padding: 0 10px;
+}
+
+.loop {
+  width: 7px;
+  height: 16px;
+  background-color: var(--shadow-outline);
+  border-radius: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   8. LIMBS & PROPS
+   -------------------------------------------------------------------------- */
+.limbs {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Arm positioning structures */
+.arm-container {
+  position: absolute;
+  top: 250px;
+  width: 80px;
+  height: 100px;
+  z-index: 3;
+}
+
+.left-arm-container {
+  left: -40px;
+  transform-origin: top right;
+  transition: transform 0.4s ease;
+}
+
+.right-arm-container {
+  right: -36px;
+  transform-origin: top left;
+}
+
+/* White sleeves */
+.sleeve {
+  position: absolute;
+  width: 26px;
+  height: 22px;
+  background-color: var(--shirt-white);
+  border: 4.5px solid var(--shadow-outline);
+  border-radius: 50% 50% 0 0 / 20% 20% 0 0;
+}
+
+.left-sleeve {
+  top: 10px;
+  right: 15px;
+  transform: rotate(50deg);
+}
+
+.right-sleeve {
+  top: 10px;
+  left: 15px;
+  transform: rotate(-50deg);
+}
+
+/* Thin yellow arms */
+.arm {
+  position: absolute;
+  width: 11px;
+  background-color: var(--sponge-yellow);
+  border: 4.5px solid var(--shadow-outline);
+  border-radius: 5px;
+}
+
+.left-arm {
+  height: 65px;
+  top: 20px;
+  right: 28px;
+  transform: rotate(45deg);
+  transform-origin: top center;
+  transition: transform 0.4s ease;
+}
+
+.right-arm {
+  height: 65px;
+  top: 20px;
+  left: 28px;
+  transform: rotate(-45deg);
+  transform-origin: top center;
+}
+
+/* Yellow hands */
+.hand {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  background-color: var(--sponge-yellow);
+  border: 4.5px solid var(--shadow-outline);
+  border-radius: 50%;
+}
+
+.left-hand {
+  bottom: -16px;
+  left: -11px;
+}
+
+/* Spongy fingers */
+.hand::before, .hand::after {
+  content: '';
+  position: absolute;
+  background-color: var(--sponge-yellow);
+  border: 3.5px solid var(--shadow-outline);
+  border-radius: 5px;
+}
+
+.left-hand::before {
+  width: 8px;
+  height: 14px;
+  top: -8px;
+  left: -2px;
+  transform: rotate(-25deg);
+}
+
+.left-hand::after {
+  width: 8px;
+  height: 14px;
+  top: -8px;
+  right: -2px;
+  transform: rotate(25deg);
+}
+
+.right-hand {
+  bottom: -16px;
+  right: -11px;
+}
+
+.right-hand::before {
+  width: 8px;
+  height: 14px;
+  top: -8px;
+  left: -2px;
+  transform: rotate(-25deg);
+}
+
+.right-hand::after {
+  width: 8px;
+  height: 14px;
+  top: -8px;
+  right: -2px;
+  transform: rotate(25deg);
+}
+
+/* BUBBLE WAND PROP */
+.bubble-wand {
+  position: absolute;
+  top: -35px;
+  left: -15px;
+  width: 50px;
+  height: 70px;
+  transform: rotate(-25deg);
+  z-index: 10;
+  pointer-events: auto;
+}
+
+.wand-stick {
+  position: absolute;
+  bottom: 0;
+  left: 21px;
+  width: 8px;
+  height: 45px;
+  background-color: #00bcd4;
+  border: 3.5px solid var(--shadow-outline);
+  border-radius: 4px;
+}
+
+.wand-ring {
+  position: absolute;
+  top: 0;
+  left: 5px;
+  width: 40px;
+  height: 32px;
+  background-color: #00bcd4;
+  border: 4.5px solid var(--shadow-outline);
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Soap film shimmer */
+.soap-film {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.6) 0%, rgba(0, 188, 212, 0.3) 50%, rgba(233, 30, 99, 0.4) 100%);
+  opacity: 0.85;
+}
+
+/* Blowing bubble interactive animation classes */
+.left-arm-container.blowing-position {
+  transform: rotate(35deg) translateY(-25px) translateX(-10px);
+}
+
+.left-arm-container.blowing-position .left-arm {
+  transform: rotate(-65deg);
+}
+
+.left-arm-container.blowing-position .bubble-wand {
+  transform: rotate(15deg) scale(1.1);
+}
+
+/* Legs & Socks */
+.legs-container {
+  position: absolute;
+  bottom: -90px;
+  width: 180px;
+  height: 100px;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 10px;
+  z-index: 2;
+}
+
+.leg-wrapper {
+  position: relative;
+  width: 50px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pants-sleeve {
+  width: 40px;
+  height: 18px;
+  background-color: var(--pants-brown);
+  border: 4.5px solid var(--shadow-outline);
+  border-top: none;
+  border-radius: 0 0 4px 4px;
+  z-index: 5;
+}
+
+.leg {
+  width: 11px;
+  height: 48px;
+  background-color: var(--sponge-yellow);
+  border: 4.5px solid var(--shadow-outline);
+  border-top: none;
+  border-bottom: none;
+  margin-top: -2px;
+  z-index: 2;
+}
+
+.sock {
+  position: relative;
+  width: 18px;
+  height: 24px;
+  background-color: #ffffff;
+  border: 4.5px solid var(--shadow-outline);
+  border-top: none;
+  border-bottom: none;
+  z-index: 3;
+}
+
+.stripe {
+  position: absolute;
+  width: 100%;
+  height: 2.5px;
+}
+
+.stripe-blue {
+  background-color: #0055b7;
+  top: 2px;
+}
+
+.stripe-red {
+  background-color: #e60012;
+  top: 7px;
+}
+
+/* Shiny Black Shoes */
+.shoe {
+  position: relative;
+  width: 48px;
+  height: 26px;
+  margin-top: -2px;
+  z-index: 4;
+}
+
+.shoe-heel {
+  position: absolute;
+  bottom: 0;
+  left: 4px;
+  width: 15px;
+  height: 14px;
+  background-color: var(--shoe-black);
+  border: 4.5px solid var(--shadow-outline);
+  border-radius: 2px;
+}
+
+.shoe-body {
+  position: absolute;
+  bottom: 0;
+  width: 46px;
+  height: 20px;
+  background-color: var(--shoe-black);
+  border: 4.5px solid var(--shadow-outline);
+  border-radius: 12px 14px 4px 4px;
+  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.4);
+}
+
+.left-shoe {
+  transform: scaleX(-1); /* mirror shoe directions */
+}
+
+/* Shoe Shine Reflection */
+.shoe-shine {
+  position: absolute;
+  top: 4px;
+  left: 20px;
+  width: 12px;
+  height: 6px;
+  background-color: var(--shoe-shine);
+  border-radius: 50%;
+  transform: rotate(-15deg);
+}
+
+/* --------------------------------------------------------------------------
+   9. INTERACTIVE BUBBLE BLOW EFFECT
+   -------------------------------------------------------------------------- */
+.bubble-blow-container {
+  position: absolute;
+  top: 150px;
+  left: 70px;
+  width: 150px;
+  height: 150px;
+  z-index: 100;
+  display: none;
+  pointer-events: none;
+}
+
+.blown-bubble {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.7) 0%, rgba(0,188,212,0.2) 60%, rgba(233,30,99,0.3) 100%);
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+  opacity: 0;
+  transform: translate(0, 0) scale(1);
+}
+
+/* Bubble animation path and popup effects */
+.blown-bubble.animate-bubble {
+  animation: blow-n-pop 3.8s forwards cubic-bezier(0.1, 0.8, 0.3, 1);
+}
+
+@keyframes blow-n-pop {
+  0% {
+    width: 10px;
+    height: 10px;
+    opacity: 0;
+    transform: translate(0, 50px) scale(0.5);
+  }
+  15% {
+    width: 45px;
+    height: 45px;
+    opacity: 0.95;
+    transform: translate(-10px, 15px) scale(1);
+  }
+  30% {
+    width: 75px;
+    height: 75px;
+    opacity: 0.95;
+    transform: translate(-30px, -20px) scale(1.1);
+  }
+  50% {
+    width: 95px;
+    height: 95px;
+    opacity: 0.95;
+    transform: translate(-65px, -60px) scale(1.2) rotate(15deg);
+  }
+  75% {
+    width: 110px;
+    height: 110px;
+    opacity: 0.95;
+    transform: translate(-90px, -110px) scale(1.25) rotate(-10deg);
+  }
+  94% {
+    opacity: 0.95;
+    transform: translate(-110px, -160px) scale(1.3);
+  }
+  95% {
+    /* Pop frames */
+    opacity: 0.8;
+    background: transparent;
+    border: 3px dashed rgba(255, 255, 255, 0.8);
+    transform: translate(-110px, -160px) scale(1.4);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-110px, -160px) scale(1.6);
+  }
+}
+
+.bubble-shimmer {
+  position: absolute;
+  top: 15%;
+  left: 15%;
+  width: 25%;
+  height: 25%;
+  background-color: rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+  transform: rotate(-30deg);
+}
+
+/* --------------------------------------------------------------------------
+   10. INTERACTIVE LAUGH & JIGGLE ANIMATION
+   -------------------------------------------------------------------------- */
+.spongebob-character.jiggle-laugh {
+  animation: laugh-shake 1.2s ease-in-out;
+}
+
+@keyframes laugh-shake {
+  0%, 100% { transform: translateX(-50%) translateY(0) scale(1); }
+  10% { transform: translateX(-52%) translateY(-4px) scale(1.02) rotate(-2deg); }
+  20% { transform: translateX(-48%) translateY(2px) scale(0.98) rotate(2deg); }
+  30% { transform: translateX(-51%) translateY(-6px) scale(1.04) rotate(-1deg); }
+  40% { transform: translateX(-49%) translateY(4px) scale(0.96) rotate(1deg); }
+  50% { transform: translateX(-52%) translateY(-5px) scale(1.03) rotate(-2deg); }
+  60% { transform: translateX(-48%) translateY(1px) scale(0.99) rotate(2deg); }
+  70% { transform: translateX(-51%) translateY(-4px) scale(1.02) rotate(-1deg); }
+  80% { transform: translateX(-49%) translateY(2px) scale(0.97) rotate(1deg); }
+  90% { transform: translateX(-50%) translateY(-2px) scale(1.01) rotate(0deg); }
+}
+
+/* --------------------------------------------------------------------------
+   11. CONTROLS & FOOTER DESIGN
+   -------------------------------------------------------------------------- */
+.gallery-footer {
+  text-align: center;
+  margin-top: 1.25rem;
+  width: 100%;
+}
+
+.gallery-footer .quote {
+  font-family: var(--font-display);
+  color: #f7d070;
+  font-size: 1.5rem;
+  margin-bottom: 1.25rem;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+  letter-spacing: 0.05em;
+}
+
+.controls {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+}
+
+.gallery-btn {
+  background: linear-gradient(135deg, #1b5eaf 0%, #0d3d75 100%);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 12px 24px;
+  border-radius: 40px;
+  cursor: pointer;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+  transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.gallery-btn:hover {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5), 0 0 15px rgba(26, 157, 244, 0.3);
+  border-color: rgba(255, 255, 255, 0.3);
+  background: linear-gradient(135deg, #2374d6 0%, #104c91 100%);
+}
+
+.gallery-btn:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+}
+
+.laugh-btn {
+  background: linear-gradient(135deg, #87481f 0%, #5c2f12 100%);
+}
+
+.laugh-btn:hover {
+  background: linear-gradient(135deg, #9e5828 0%, #703c19 100%);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5), 0 0 15px rgba(135, 72, 31, 0.3);
+}
