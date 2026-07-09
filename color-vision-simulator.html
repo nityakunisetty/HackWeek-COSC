@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Otherwise — Color Vision Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0D12;
+    --surface:#141824;
+    --surface-2:#1C2130;
+    --line: rgba(255,255,255,0.08);
+    --paper:#F4F1E9;
+    --text:#ECEDF1;
+    --text-dim:#8B90A4;
+    --protan:#FF6B5D;
+    --deutan:#FFB84D;
+    --tritan:#7C8CFF;
+    --achroma:#B7BCC9;
+    --radius: 14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: radial-gradient(1200px 600px at 15% -10%, #171C2A 0%, var(--bg) 55%) fixed;
+    color: var(--text);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background: var(--deutan); color:#141824; }
+
+  .wrap{ max-width: 1080px; margin: 0 auto; padding: 56px 24px 80px; }
+
+  /* ---------- Header ---------- */
+  header{ margin-bottom: 44px; }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    display:flex; align-items:center; gap:10px;
+    margin-bottom: 18px;
+  }
+  .eyebrow .dot{ width:6px; height:6px; border-radius:50%; background: var(--deutan); box-shadow:0 0 12px var(--deutan); }
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight: 500;
+    font-size: clamp(34px, 5.4vw, 58px);
+    line-height: 1.04;
+    margin: 0 0 16px;
+    letter-spacing: -0.01em;
+  }
+  h1 em{ font-style: italic; font-weight: 400; color: var(--deutan); }
+  .lede{
+    color: var(--text-dim);
+    font-size: 16px;
+    line-height: 1.6;
+    max-width: 540px;
+    margin: 0 0 28px;
+  }
+
+  /* Living spectrum strip — signature element */
+  .spectrum-demo{
+    display:flex; align-items:center; gap:16px;
+    padding: 14px 18px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    max-width: 620px;
+  }
+  .spectrum-demo canvas{ border-radius: 8px; display:block; }
+  .spectrum-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    min-width: 128px;
+  }
+  .spectrum-label b{ color: var(--text); font-weight:500; display:block; font-size:13px; margin-bottom:2px; }
+
+  /* ---------- Upload zone ---------- */
+  .dropzone{
+    border: 1.5px dashed var(--line);
+    border-radius: 18px;
+    background: var(--surface);
+    padding: 64px 32px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .2s ease, background .2s ease, transform .15s ease;
+  }
+  .dropzone:hover, .dropzone.drag{
+    border-color: var(--deutan);
+    background: var(--surface-2);
+  }
+  .dropzone.drag{ transform: scale(1.01); }
+  .dropzone svg{ margin-bottom: 18px; opacity:0.8; }
+  .dz-title{ font-family:'Fraunces', serif; font-size: 22px; margin-bottom:8px; }
+  .dz-sub{ color: var(--text-dim); font-size: 14px; }
+  .dz-sub .hl{ color: var(--achroma); text-decoration: underline; text-underline-offset:3px; }
+  input[type=file]{ display:none; }
+
+  /* ---------- Workspace ---------- */
+  .workspace{ display:none; }
+  .workspace.active{ display:block; }
+
+  .toolbar{
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .modes{ display:flex; flex-wrap:wrap; gap:8px; }
+  .mode-btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    letter-spacing:0.02em;
+    padding: 9px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text-dim);
+    cursor:pointer;
+    display:flex; align-items:center; gap:8px;
+    transition: all .15s ease;
+  }
+  .mode-btn .swatch{ width:9px; height:9px; border-radius:50%; }
+  .mode-btn:hover{ color: var(--text); border-color: rgba(255,255,255,0.2); }
+  .mode-btn.active{ color:#0B0D12; font-weight:600; border-color: transparent; }
+
+  .toolbar-right{ display:flex; gap:8px; align-items:center; }
+  .icon-btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text-dim);
+    cursor:pointer;
+    transition: all .15s ease;
+  }
+  .icon-btn:hover{ color:var(--text); border-color: rgba(255,255,255,0.2); }
+  .icon-btn.primary{ background: var(--paper); color:#141824; border-color:transparent; font-weight:600; }
+  .icon-btn.primary:hover{ filter:brightness(1.06); }
+
+  /* Viewer */
+  .viewer{
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 18px;
+  }
+  .compare{
+    position: relative;
+    width: 100%;
+    border-radius: 10px;
+    overflow: hidden;
+    background: repeating-conic-gradient(#181c28 0% 25%, #14171f 0% 50%) 50% / 20px 20px;
+    user-select: none;
+    touch-action: none;
+  }
+  .compare canvas{ display:block; width:100%; height:auto; }
+  .compare .after-layer{
+    position:absolute; top:0; left:0; height:100%; overflow:hidden;
+  }
+  .compare .after-layer canvas{ height:100%; width:auto; max-width:none; }
+  .handle{
+    position:absolute; top:0; bottom:0; width:2px; background: var(--paper);
+    left:50%; cursor: ew-resize; box-shadow: 0 0 0 1px rgba(0,0,0,0.3);
+  }
+  .handle::after{
+    content:'⇔';
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    width:38px; height:38px; border-radius:50%;
+    background: var(--paper); color:#141824;
+    display:flex; align-items:center; justify-content:center;
+    font-size:15px; box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+  }
+  .tag{
+    position:absolute; top:12px;
+    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.06em; text-transform:uppercase;
+    padding: 5px 10px; border-radius: 6px; background: rgba(11,13,18,0.7); backdrop-filter: blur(4px);
+    color: var(--text); pointer-events:none;
+  }
+  .tag.left{ left:12px; }
+  .tag.right{ right:12px; }
+
+  .viewer-meta{
+    display:flex; justify-content:space-between; align-items:center;
+    padding: 12px 6px 4px;
+    font-family:'IBM Plex Mono', monospace; font-size:12px; color: var(--text-dim);
+  }
+  .viewer-meta .stat b{ color: var(--text); font-weight:500; }
+
+  /* Grid (compare-all) view */
+  .grid-view{ display:none; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap:12px; }
+  .grid-view.active{ display:grid; }
+  .grid-cell{
+    background: var(--surface-2); border-radius:10px; overflow:hidden; border:1px solid var(--line);
+  }
+  .grid-cell canvas{ width:100%; display:block; }
+  .grid-cell-label{
+    padding: 10px 12px; display:flex; align-items:center; justify-content:space-between;
+    font-family:'IBM Plex Mono', monospace; font-size:11.5px;
+  }
+  .grid-cell-label .name{ display:flex; align-items:center; gap:7px; color:var(--text); }
+  .grid-cell-label .swatch{ width:8px; height:8px; border-radius:50%; }
+  .grid-cell-label .prev{ color: var(--text-dim); }
+
+  .view-toggle{ display:flex; gap:4px; background: var(--surface); border:1px solid var(--line); border-radius: 999px; padding:3px; }
+  .view-toggle button{
+    border:none; background:transparent; color:var(--text-dim); font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px; padding: 6px 12px; border-radius:999px; cursor:pointer;
+  }
+  .view-toggle button.active{ background: var(--surface-2); color: var(--text); }
+
+  footer{ margin-top: 40px; color: var(--text-dim); font-size:12.5px; line-height:1.7; border-top:1px solid var(--line); padding-top:20px; }
+  footer a{ color: var(--achroma); }
+
+  @media (max-width:640px){
+    .wrap{ padding: 36px 16px 60px; }
+    .spectrum-demo{ flex-direction:column; align-items:flex-start; }
+  }
+
+  @media (prefers-reduced-motion: reduce){ * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow"><span class="dot"></span> COLOR VISION SIMULATOR</div>
+    <h1>See your image<br>through <em>other eyes</em>.</h1>
+    <p class="lede">Roughly 1 in 12 men and 1 in 200 women live with some form of color vision deficiency. Upload an image and preview it the way they'd actually see it — instantly, side by side.</p>
+
+    <div class="spectrum-demo">
+      <canvas id="spectrumCanvas" width="300" height="34"></canvas>
+      <div class="spectrum-label"><b id="spectrumModeName">Typical vision</b><span id="spectrumSub">a full spectrum, unfiltered</span></div>
+    </div>
+  </header>
+
+  <div class="dropzone" id="dropzone">
+    <svg width="46" height="46" viewBox="0 0 46 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="23" cy="23" r="22" stroke="#8B90A4" stroke-width="1.2"/>
+      <circle cx="23" cy="23" r="8" stroke="#FFB84D" stroke-width="1.4"/>
+      <circle cx="23" cy="23" r="2.4" fill="#FFB84D"/>
+    </svg>
+    <div class="dz-title">Drop an image here</div>
+    <div class="dz-sub">or <span class="hl">click to browse</span> — JPG, PNG, or WebP</div>
+    <input type="file" id="fileInput" accept="image/*">
+  </div>
+
+  <div class="workspace" id="workspace">
+    <div class="toolbar">
+      <div class="modes" id="modeButtons"></div>
+      <div class="toolbar-right">
+        <div class="view-toggle">
+          <button id="btnSliderView" class="active">Compare</button>
+          <button id="btnGridView">See all</button>
+        </div>
+        <button class="icon-btn" id="btnNewImage">New image</button>
+        <button class="icon-btn primary" id="btnDownload">Download</button>
+      </div>
+    </div>
+
+    <div class="viewer" id="sliderViewer">
+      <div class="compare" id="compare">
+        <canvas id="baseCanvas"></canvas>
+        <div class="after-layer" id="afterLayer"><canvas id="afterCanvas"></canvas></div>
+        <div class="handle" id="handle"></div>
+        <div class="tag left">Original</div>
+        <div class="tag right" id="tagRight">Protanopia</div>
+      </div>
+      <div class="viewer-meta">
+        <div class="stat">Simulating <b id="metaMode">Protanopia</b></div>
+        <div class="stat"><span id="metaPrevalence">Affects ~1.3% of men</span></div>
+      </div>
+    </div>
+
+    <div class="grid-view" id="gridViewer"></div>
+  </div>
+
+  <footer>
+    Simulations use standard color-transform matrices applied per pixel in sRGB space — a widely used approximation for protanopia, deuteranopia, tritanopia, and achromatopsia. Real-world perception varies by individual and severity; this tool is meant for design intuition, not a clinical diagnosis. Images are processed entirely in your browser and never uploaded anywhere.
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  // ---------- Color vision deficiency matrices (applied to sRGB 0-255 per channel) ----------
+  const MODES = [
+    { key:'normal', name:'Typical vision', color:null, prevalence:'', matrix:null },
+    { key:'protan', name:'Protanopia', color:'var(--protan)', hex:'#FF6B5D', prevalence:'Affects ~1.3% of men, ~0.02% of women',
+      matrix:[0.567,0.433,0, 0.558,0.442,0, 0,0.242,0.758] },
+    { key:'deutan', name:'Deuteranopia', color:'var(--deutan)', hex:'#FFB84D', prevalence:'The most common form — ~5% of men',
+      matrix:[0.625,0.375,0, 0.7,0.3,0, 0,0.3,0.7] },
+    { key:'tritan', name:'Tritanopia', color:'var(--tritan)', hex:'#7C8CFF', prevalence:'Rare — affects ~0.01% of people',
+      matrix:[0.95,0.05,0, 0,0.433,0.567, 0,0.475,0.525] },
+    { key:'achroma', name:'Achromatopsia', color:'var(--achroma)', hex:'#B7BCC9', prevalence:'Very rare — full color blindness, ~0.003%',
+      matrix:[0.299,0.587,0.114, 0.299,0.587,0.114, 0.299,0.587,0.114] },
+  ];
+
+  function applyMatrix(imageData, m){
+    const src = imageData.data;
+    const out = new Uint8ClampedArray(src.length);
+    for(let i=0;i<src.length;i+=4){
+      const r=src[i], g=src[i+1], b=src[i+2];
+      out[i]   = m[0]*r + m[1]*g + m[2]*b;
+      out[i+1] = m[3]*r + m[4]*g + m[5]*b;
+      out[i+2] = m[6]*r + m[7]*g + m[8]*b;
+      out[i+3] = src[i+3];
+    }
+    return new ImageData(out, imageData.width, imageData.height);
+  }
+
+  // ---------- Living spectrum demo in the header ----------
+  const specCanvas = document.getElementById('spectrumCanvas');
+  const sctx = specCanvas.getContext('2d');
+  let baseSpectrum;
+  (function buildSpectrum(){
+    const g = sctx.createLinearGradient(0,0,300,0);
+    g.addColorStop(0,'#FF5D5D'); g.addColorStop(0.2,'#FFB84D'); g.addColorStop(0.4,'#F4E24D');
+    g.addColorStop(0.6,'#4DDC8C'); g.addColorStop(0.8,'#4D9CFF'); g.addColorStop(1,'#B45DFF');
+    sctx.fillStyle = g; sctx.fillRect(0,0,300,34);
+    baseSpectrum = sctx.getImageData(0,0,300,34);
+  })();
+  let specIndex = 0;
+  const specSubs = ['a full spectrum, unfiltered','reds and greens collapse together','the most common confusion','blues and yellows blur','no hue survives at all'];
+  setInterval(()=>{
+    specIndex = (specIndex+1) % MODES.length;
+    const mode = MODES[specIndex];
+    const data = mode.matrix ? applyMatrix(baseSpectrum, mode.matrix) : baseSpectrum;
+    sctx.putImageData(data,0,0);
+    document.getElementById('spectrumModeName').textContent = mode.name;
+    document.getElementById('spectrumSub').textContent = specSubs[specIndex];
+  }, 2200);
+
+  // ---------- Upload handling ----------
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('fileInput');
+  const workspace = document.getElementById('workspace');
+
+  dropzone.addEventListener('click', ()=> fileInput.click());
+  dropzone.addEventListener('dragover', e=>{ e.preventDefault(); dropzone.classList.add('drag'); });
+  dropzone.addEventListener('dragleave', ()=> dropzone.classList.remove('drag'));
+  dropzone.addEventListener('drop', e=>{
+    e.preventDefault(); dropzone.classList.remove('drag');
+    if(e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener('change', e=>{
+    if(e.target.files[0]) loadFile(e.target.files[0]);
+  });
+
+  let originalImageData = null;
+  let cache = {}; // key -> ImageData
+
+  function loadFile(file){
+    if(!file.type.startsWith('image/')) return;
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = ()=>{
+      const MAX = 1100;
+      let w = img.width, h = img.height;
+      if(w > MAX){ h = Math.round(h * MAX/w); w = MAX; }
+      const off = document.createElement('canvas');
+      off.width = w; off.height = h;
+      const octx = off.getContext('2d');
+      octx.drawImage(img, 0, 0, w, h);
+      originalImageData = octx.getImageData(0,0,w,h);
+      cache = {};
+      URL.revokeObjectURL(url);
+      dropzone.style.display = 'none';
+      workspace.classList.add('active');
+      initViewer(w,h);
+      setMode('protan');
+    };
+    img.src = url;
+  }
+
+  document.getElementById('btnNewImage').addEventListener('click', ()=>{
+    workspace.classList.remove('active');
+    dropzone.style.display = '';
+    fileInput.value = '';
+  });
+
+  // ---------- Mode buttons ----------
+  const modeButtonsEl = document.getElementById('modeButtons');
+  MODES.filter(m=>m.key!=='normal').forEach(m=>{
+    const btn = document.createElement('button');
+    btn.className = 'mode-btn';
+    btn.dataset.key = m.key;
+    btn.innerHTML = `<span class="swatch" style="background:${m.hex}"></span>${m.name}`;
+    btn.style.setProperty('--btn-color', m.hex);
+    btn.addEventListener('click', ()=> setMode(m.key));
+    btn.addEventListener('mouseenter', ()=>{ if(!btn.classList.contains('active')) btn.style.borderColor = m.hex; });
+    btn.addEventListener('mouseleave', ()=>{ if(!btn.classList.contains('active')) btn.style.borderColor = ''; });
+    modeButtonsEl.appendChild(btn);
+  });
+
+  let currentMode = 'protan';
+  function setMode(key){
+    currentMode = key;
+    const mode = MODES.find(m=>m.key===key);
+    document.querySelectorAll('.mode-btn').forEach(b=>{
+      const active = b.dataset.key === key;
+      b.classList.toggle('active', active);
+      b.style.background = active ? mode.hex : '';
+      b.style.borderColor = active ? mode.hex : '';
+    });
+    document.getElementById('tagRight').textContent = mode.name;
+    document.getElementById('metaMode').textContent = mode.name;
+    document.getElementById('metaPrevalence').textContent = mode.prevalence;
+    renderAfter();
+  }
+
+  // ---------- Slider comparison viewer ----------
+  const baseCanvas = document.getElementById('baseCanvas');
+  const afterCanvas = document.getElementById('afterCanvas');
+  const afterLayer = document.getElementById('afterLayer');
+  const compareEl = document.getElementById('compare');
+  const handle = document.getElementById('handle');
+
+  function initViewer(w,h){
+    [baseCanvas, afterCanvas].forEach(c=>{ c.width=w; c.height=h; });
+    baseCanvas.getContext('2d').putImageData(originalImageData,0,0);
+    setSliderPos(50);
+    buildGridView(w,h);
+  }
+
+  function getSimulated(key){
+    if(key === 'normal') return originalImageData;
+    if(cache[key]) return cache[key];
+    const mode = MODES.find(m=>m.key===key);
+    const result = applyMatrix(originalImageData, mode.matrix);
+    cache[key] = result;
+    return result;
+  }
+
+  function renderAfter(){
+    if(!originalImageData) return;
+    afterCanvas.getContext('2d').putImageData(getSimulated(currentMode),0,0);
+    renderGridView();
+  }
+
+  function setSliderPos(pct){
+    pct = Math.max(0, Math.min(100, pct));
+    afterLayer.style.width = pct + '%';
+    handle.style.left = pct + '%';
+  }
+  let dragging = false;
+  handle.addEventListener('pointerdown', e=>{ dragging = true; handle.setPointerCapture(e.pointerId); });
+  window.addEventListener('pointerup', ()=> dragging = false);
+  compareEl.addEventListener('pointermove', e=>{
+    if(!dragging) return;
+    const rect = compareEl.getBoundingClientRect();
+    setSliderPos(((e.clientX - rect.left) / rect.width) * 100);
+  });
+  compareEl.addEventListener('pointerdown', e=>{
+    const rect = compareEl.getBoundingClientRect();
+    setSliderPos(((e.clientX - rect.left) / rect.width) * 100);
+    dragging = true;
+  });
+
+  // ---------- Grid ("see all") view ----------
+  const gridViewer = document.getElementById('gridViewer');
+  function buildGridView(w,h){
+    gridViewer.innerHTML = '';
+    MODES.forEach(m=>{
+      const cell = document.createElement('div');
+      cell.className = 'grid-cell';
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.dataset.key = m.key;
+      const label = document.createElement('div');
+      label.className = 'grid-cell-label';
+      label.innerHTML = `<span class="name">${m.hex ? `<span class="swatch" style="background:${m.hex}"></span>`:''}${m.name}</span><span class="prev">${m.key==='normal' ? 'baseline' : m.prevalence.split('—')[0].split(',')[0]}</span>`;
+      cell.appendChild(canvas);
+      cell.appendChild(label);
+      gridViewer.appendChild(cell);
+    });
+    renderGridView();
+  }
+  function renderGridView(){
+    gridViewer.querySelectorAll('canvas').forEach(c=>{
+      c.getContext('2d').putImageData(getSimulated(c.dataset.key), 0, 0);
+    });
+  }
+
+  // ---------- View toggle ----------
+  const btnSliderView = document.getElementById('btnSliderView');
+  const btnGridView = document.getElementById('btnGridView');
+  const sliderViewer = document.getElementById('sliderViewer');
+  const gridViewerEl = document.getElementById('gridViewer');
+  btnSliderView.addEventListener('click', ()=>{
+    btnSliderView.classList.add('active'); btnGridView.classList.remove('active');
+    sliderViewer.style.display=''; gridViewerEl.classList.remove('active');
+  });
+  btnGridView.addEventListener('click', ()=>{
+    btnGridView.classList.add('active'); btnSliderView.classList.remove('active');
+    sliderViewer.style.display='none'; gridViewerEl.classList.add('active');
+    renderGridView();
+  });
+
+  // ---------- Download ----------
+  document.getElementById('btnDownload').addEventListener('click', ()=>{
+    if(!originalImageData) return;
+    const mode = MODES.find(m=>m.key===currentMode);
+    const tmp = document.createElement('canvas');
+    tmp.width = originalImageData.width; tmp.height = originalImageData.height;
+    tmp.getContext('2d').putImageData(getSimulated(currentMode),0,0);
+    const a = document.createElement('a');
+    a.download = `${mode.name.toLowerCase()}-simulation.png`;
+    a.href = tmp.toDataURL('image/png');
+    a.click();
+  });
+})();
+</script>
+
+</body>
+</html>
