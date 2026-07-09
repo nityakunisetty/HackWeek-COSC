@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ NextGen Kanban Board</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dark-theme">
+
+    <header>
+        <div class="logo">
+            <i class="fa-solid fa-layer-group animate-logo"></i>
+            <h1>Task<span>Flow</span></h1>
+        </div>
+        <div class="controls">
+            <button id="theme-toggle" class="btn-secondary" title="Toggle Theme">
+                <i class="fa-solid fa-sun"></i>
+            </button>
+            <button id="clear-all" class="btn-danger">
+                <i class="fa-solid fa-trash-can"></i> Clear All
+            </button>
+        </div>
+    </header>
+
+    <div class="creator-container">
+        <form id="task-form" class="task-form">
+            <input type="text" id="task-input" placeholder="What needs to be done?..." required max="100">
+            <select id="priority-input">
+                <option value="low">🟢 Low Priority</option>
+                <option value="medium" selected>🟡 Medium Priority</option>
+                <option value="high">🔴 High Priority</option>
+            </select>
+            <select id="column-input">
+                <option value="todo">📋 To Do</option>
+                <option value="inprogress">⚡ In Progress</option>
+                <option value="done">✅ Done</option>
+            </select>
+            <button type="submit" class="btn-primary">
+                <i class="fa-solid fa-plus"></i> Add Task
+            </button>
+        </form>
+    </div>
+
+    <main class="board-container">
+        
+        <div class="column" data-status="todo">
+            <div class="column-header todo-hdr">
+                <h2>📋 To Do</h2>
+                <span class="task-count" id="count-todo">0</span>
+            </div>
+            <div class="column-body" id="todo"></div>
+        </div>
+
+        <div class="column" data-status="inprogress">
+            <div class="column-header inprogress-hdr">
+                <h2>⚡ In Progress</h2>
+                <span class="task-count" id="count-inprogress">0</span>
+            </div>
+            <div class="column-body" id="inprogress"></div>
+        </div>
+
+        <div class="column" data-status="done">
+            <div class="column-header done-hdr">
+                <h2>✅ Done</h2>
+                <span class="task-count" id="count-done">0</span>
+            </div>
+            <div class="column-body" id="done"></div>
+        </div>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
