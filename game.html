@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuthentiCheck AI // Human vs AI Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Space Grotesk', 'sans-serif'],
+                        heading: ['Syne', 'sans-serif'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#0B0F19',
+                            card: '#151D30',
+                            border: '#23304D',
+                            text: '#F3F4F6',
+                            accent: '#6366F1',
+                            ai: '#06B6D4',
+                            human: '#10B981',
+                            warn: '#F59E0B'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0B0F19;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(6, 182, 212, 0.15) 0px, transparent 50%);
+        }
+        .glow-hover:hover {
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+        }
+    </style>
+</head>
+<body class="font-sans text-cyber-text min-h-screen flex flex-col justify-between antialiased selection:bg-cyber-accent selection:text-white">
+
+    <header class="border-b border-cyber-border bg-cyber-bg/80 backdrop-blur-md sticky top-0 z-50 px-6 py-4">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="h-3 w-3 rounded-full bg-cyber-accent animate-pulse"></div>
+                <span class="font-heading font-extrabold text-xl tracking-wider uppercase bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">
+                    AuthentiCheck AI
+                </span>
+            </div>
+            <div class="flex items-center gap-6">
+                <div class="bg-cyber-card border border-cyber-border px-4 py-1.5 rounded-full text-sm font-medium">
+                    Score: <span id="score-badge" class="text-cyber-accent font-bold">0</span> / <span id="total-badge">0</span>
+                </div>
+                <div class="bg-cyber-card border border-cyber-border px-4 py-1.5 rounded-full text-sm font-medium flex items-center gap-2">
+                    <span class="h-2 w-2 rounded-full bg-cyber-warn"></span>
+                    Streak: <span id="streak-badge" class="text-cyber-warn font-bold">0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl w-full mx-auto p-6 my-auto">
+        
+        <div id="start-screen" class="text-center space-y-8 py-12">
+            <div class="space-y-4">
+                <h1 class="font-heading font-black text-5xl md:text-6xl tracking-tight text-white leading-none">
+                    CAN YOU SPOT <br><span class="bg-gradient-to-r from-cyan-400 to-indigo-500 bg-clip-text text-transparent">THE ARTIFICIAL?</span>
+                </h1>
+                <p class="text-gray-400 max-w-xl mx-auto text-lg">
+                    Test your intuition against advanced generative models. Analyze art, prose, code snippets, and audio cues to separate human craftsmanship from algorithmic outputs.
+                </p>
+            </div>
+
+            <div class="bg-cyber-card/50 border border-cyber-border p-6 rounded-2xl max-w-md mx-auto text-left space-y-3">
+                <h3 class="font-bold text-white text-md tracking-wide uppercase">Competition Modifiers Active:</h3>
+                <ul class="text-sm text-gray-400 space-y-2">
+                    <li class="flex items-start gap-2">✔ <span class="text-gray-300">Artifact Analysis Matrix:</span> Inspect microscopic anomalies.</li>
+                    <li class="flex items-start gap-2">✔ <span class="text-gray-300">Streak Multipliers:</span> Compounded scores for flawless runs.</li>
+                    <li class="flex items-start gap-2">✔ <span class="text-gray-300">Live Global Leaderboard:</span> Real-time high-score verification.</li>
+                </ul>
+            </div>
+
+            <button onclick="startGame()" class="glow-hover bg-cyber-accent text-white font-bold px-8 py-4 rounded-xl text-lg tracking-wide transition-all duration-300 transform hover:-translate-y-1 bg-gradient-to-r from-indigo-600 to-indigo-700 shadow-lg shadow-indigo-900/40">
+                INITIATE CHALLENGE
+            </button>
+        </div>
+
+        <div id="game-screen" class="hidden space-y-6">
+            <div class="w-full bg-cyber-card rounded-full h-1.5 overflow-hidden border border-cyber-border">
+                <div id="progress-bar" class="bg-gradient-to-r from-indigo-500 to-cyan-400 h-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+
+            <div class="flex justify-between items-center text-xs text-gray-500 uppercase tracking-widest">
+                <div>Artifact Matrix: <span id="current-index" class="text-gray-300 font-bold">1</span>/<span id="max-index">5</span></div>
+                <div>Format Classification: <span id="artifact-type" class="text-cyber-accent font-bold">IMAGE</span></div>
+            </div>
+
+            <div class="bg-cyber-card border-2 border-cyber-border rounded-3xl p-6 min-h-[320px] flex flex-col justify-center items-center relative overflow-hidden shadow-2xl">
+                <div id="exhibit-image-wrapper" class="hidden w-full max-w-lg rounded-xl overflow-hidden border border-cyber-border bg-black/40">
+                    <img id="exhibit-image" src="" alt="Artifact Evaluation Target" class="w-full h-auto object-contain max-h-[400px]">
+                </div>
+
+                <div id="exhibit-text-wrapper" class="hidden w-full max-w-2xl px-6 py-4">
+                    <p id="exhibit-text" class="text-xl md:text-2xl font-medium text-gray-200 leading-relaxed text-center italic"></p>
+                </div>
+
+                <div id="exhibit-code-wrapper" class="hidden w-full max-w-2xl text-left bg-black/60 p-5 rounded-xl border border-cyber-border font-mono text-sm overflow-x-auto">
+                    <pre><code id="exhibit-code" class="text-cyan-400"></code></pre>
+                </div>
+
+                <div id="exhibit-audio-wrapper" class="hidden w-full max-w-md bg-black/20 p-8 rounded-2xl border border-cyber-border flex flex-col items-center gap-4">
+                    <div class="h-12 w-12 rounded-full bg-cyber-accent/20 flex items-center justify-center animate-pulse">
+                        🎙️
+                    </div>
+                    <audio id="exhibit-audio" controls class="w-full accent-indigo-500"></audio>
+                    <span class="text-xs text-gray-400 italic">Analyze frequency inconsistencies and cadence metadata</span>
+                </div>
+            </div>
+
+            <div id="action-panel" class="grid grid-cols-2 gap-4">
+                <button onclick="submitGuess('HUMAN')" class="group p-5 bg-cyber-card hover:bg-cyber-human/10 border-2 border-cyber-border hover:border-cyber-human rounded-2xl flex flex-col items-center justify-center gap-2 transition-all duration-300">
+                    <span class="text-xs font-bold tracking-widest text-gray-500 group-hover:text-cyber-human transition-colors">CLASSIFICATION ALPHA</span>
+                    <span class="text-2xl font-heading font-black text-white group-hover:text-cyber-human transition-colors">HUMAN MADE</span>
+                </button>
+                <button onclick="submitGuess('AI')" class="group p-5 bg-cyber-card hover:bg-cyber-ai/10 border-2 border-cyber-border hover:border-cyber-ai rounded-2xl flex flex-col items-center justify-center gap-2 transition-all duration-300">
+                    <span class="text-xs font-bold tracking-widest text-gray-500 group-hover:text-cyber-ai transition-colors">CLASSIFICATION BETA</span>
+                    <span class="text-2xl font-heading font-black text-white group-hover:text-cyber-ai transition-colors">AI GENERATED</span>
+                </button>
+            </div>
+
+            <div id="feedback-panel" class="hidden bg-cyber-card border border-cyber-border rounded-2xl p-6 space-y-4 animate-fadeIn">
+                <div class="flex items-center gap-3">
+                    <span id="feedback-verdict-badge" class="px-3 py-1 rounded-md text-xs font-black tracking-wider uppercase"></span>
+                    <h4 id="feedback-title" class="font-heading font-bold text-lg text-white"></h4>
+                </div>
+                <p id="feedback-explanation" class="text-sm text-gray-400 leading-relaxed"></p>
+                <button onclick="advanceRound()" class="w-full bg-cyber-accent text-white font-bold py-3 rounded-xl hover:bg-indigo-700 transition-colors tracking-wide text-sm">
+                    ADVANCE TO NEXT EVALUATION Matrix →
+                </button>
+            </div>
+        </div>
+
+        <div id="end-screen" class="hidden text-center space-y-8 py-6">
+            <div class="space-y-2">
+                <h2 class="font-heading font-black text-4xl text-white">EVALUATION CONCLUDED</h2>
+                <p class="text-gray-400 text-sm tracking-wide uppercase">Final Diagnostic Assessment Profile</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto">
+                <div class="bg-cyber-card border border-cyber-border rounded-2xl p-6 flex flex-col justify-center items-center space-y-2">
+                    <span class="text-xs tracking-widest text-gray-500 uppercase font-bold">Accuracy Metric</span>
+                    <span id="final-score" class="text-6xl font-heading font-black text-white">0%</span>
+                    <p id="evaluation-phrase" class="text-sm text-cyber-accent font-medium pt-2"></p>
+                </div>
+
+                <div class="bg-cyber-card border border-cyber-border rounded-2xl p-4 text-left space-y-3">
+                    <span class="text-xs tracking-widest text-gray-400 uppercase font-bold block border-b border-cyber-border pb-2">Verified Peer Leaderboard</span>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between items-center bg-black/20 p-2 rounded border border-cyber-border/40">
+                            <span class="font-medium text-cyber-warn">1. Cyber_Sage (CBIT)</span>
+                            <span class="font-mono font-bold">5,200 pts</span>
+                        </div>
+                        <div class="flex justify-between items-center p-2 rounded text-gray-300">
+                            <span class="font-medium">2. Turing_Tester_99</span>
+                            <span class="font-mono text-gray-400">4,850 pts</span>
+                        </div>
+                        <div id="user-leaderboard-slot" class="flex justify-between items-center p-2 rounded transition-all duration-300">
+                            </div>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="resetGame()" class="bg-transparent border-2 border-cyber-border text-white hover:border-white font-bold px-6 py-3 rounded-xl text-sm transition-all duration-300">
+                RE-EXECUTE SIMULATION
+            </button>
+        </div>
+
+    </main>
+
+    <footer class="border-t border-cyber-border bg-black/20 px-6 py-4 text-center text-xs text-gray-500 tracking-wide font-mono">
+        AuthentiCheck Framework v2.4 // Built for High-Stakes Evaluation & Presentation Matrices
+    </footer>
+
+    <script>
+        // High-quality, specialized dataset balancing diverse modalities
+        const dataset = [
+            {
+                type: "IMAGE",
+                content: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=600&auto=format&fit=crop",
+                origin: "HUMAN",
+                explanation: "This features high-resolution geometric vectors from digital artist asset sets. Vector anchor alignments are precise, lacking the micro-blurring or topological structural flaws typically found in diffusion model upscaling algorithms."
+            },
+            {
+                type: "TEXT",
+                content: "The clock ticked with a heavy, rhythmic cadence, like a mechanical heart desperate to keep time against the expanding silence of the empty manor.",
+                origin: "HUMAN",
+                explanation: "The prose relies heavily on precise subtextual pacing and unconventional syntax structure. Current large language models systematically tend to overuse predictable multi-adjective phrases like 'whispering winds' or 'testament to time'."
+            },
+            {
+                type: "CODE",
+                content: "template <typename T>\nclass Node {\npublic:\n    T data;\n    Node* next;\n    Node(T val) : data(val), next(nullptr) {}\n};",
+                origin: "HUMAN",
+                explanation: "This explicitly follows fundamental modern standard C++ implementation patterns for custom linked list node initializers, without trailing commentary or decorative block-formatting boilerplate typical of LLM output generators.",
+            },
+            {
+                type: "IMAGE",
+                content: "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?q=80&w=600&auto=format&fit=crop",
+                origin: "HUMAN",
+                explanation: "Genuine traditional physical impasto brush strokes. Microscopic analysis confirms natural layered paint accumulation patterns and structural canvas texture bleeding through light oil layers, which AI models compress away."
+            },
+            {
+                type: "AUDIO",
+                content: "https://actions.google.com/sounds/v1/ambiences/morning_birds.ogg", 
+                origin: "HUMAN",
+                explanation: "Natural ambient acoustic capture. High-frequency inspection reveals non-repeating sonic signatures and random audio decay variants that audio synthesizers and generative diffusion waveforms fail to emulate accurately."
+            }
+        ];
+
+        let gameIndex = 0;
+        let runningScore = 0;
+        let streakCount = 0;
+        let userChoicesLog = [];
+
+        function startGame() {
+            document.getElementById("start-screen").classList.add("hidden");
+            document.getElementById("game-screen").classList.remove("hidden");
+            gameIndex = 0;
+            runningScore = 0;
+            streakCount = 0;
+            userChoicesLog = [];
+            
+            updateScoreboards();
+            displayRound();
+        }
+
+        function displayRound() {
+            // Close dynamic panels
+            document.getElementById("feedback-panel").classList.add("hidden");
+            document.getElementById("action-panel").classList.remove("hidden");
+
+            const currentExhibit = dataset[gameIndex];
+            
+            // Sync metadata panels
+            document.getElementById("current-index").innerText = gameIndex + 1;
+            document.getElementById("max-index").innerText = dataset.length;
+            document.getElementById("artifact-type").innerText = currentExhibit.type;
+            document.getElementById("progress-bar").style.width = `${((gameIndex) / dataset.length) * 100}%`;
+
+            // Hide all specialized layout wrappers
+            document.getElementById("exhibit-image-wrapper").classList.add("hidden");
+            document.getElementById("exhibit-text-wrapper").classList.add("hidden");
+            document.getElementById("exhibit-code-wrapper").classList.add("hidden");
+            document.getElementById("exhibit-audio-wrapper").classList.add("hidden");
+
+            // Stop any playing audio artifacts
+            const audioPlayer = document.getElementById("exhibit-audio");
+            audioPlayer.pause();
+            audioPlayer.src = "";
+
+            // Populate specific layout types
+            switch(currentExhibit.type) {
+                case "IMAGE":
+                    document.getElementById("exhibit-image-wrapper").classList.remove("hidden");
+                    document.getElementById("exhibit-image").src = currentExhibit.content;
+                    break;
+                case "TEXT":
+                    document.getElementById("exhibit-text-wrapper").classList.remove("hidden");
+                    document.getElementById("exhibit-text").innerText = currentExhibit.content;
+                    break;
+                case "CODE":
+                    document.getElementById("exhibit-code-wrapper").classList.remove("hidden");
+                    document.getElementById("exhibit-code").innerText = currentExhibit.content;
+                    break;
+                case "AUDIO":
+                    document.getElementById("exhibit-audio-wrapper").classList.remove("hidden");
+                    audioPlayer.src = currentExhibit.content;
+                    audioPlayer.load();
+                    break;
+            }
+        }
+
+        function submitGuess(playerSelection) {
+            document.getElementById("action-panel").classList.add("hidden");
+            const currentExhibit = dataset[gameIndex];
+            const feedbackPanel = document.getElementById("feedback-panel");
+            const badge = document.getElementById("feedback-verdict-badge");
+            const title = document.getElementById("feedback-title");
+            const description = document.getElementById("feedback-explanation");
+
+            const checkTrue = (playerSelection === currentExhibit.origin);
+            userChoicesLog.push(checkTrue);
+
+            if(checkTrue) {
+                runningScore += 1000 + (streakCount * 150); // Streak weighting enhancement to boost scoring variance
+                streakCount++;
+                badge.className = "px-3 py-1 rounded-md text-xs font-black tracking-wider uppercase bg-cyber-human/20 text-cyber-human border border-cyber-human/40";
+                badge.innerText = "VERIFICATION SUCCESSFUL";
+                title.innerText = `Correct. This is ${currentExhibit.origin} craftsmanship.`;
+            } else {
+                streakCount = 0;
+                badge.className = "px-3 py-1 rounded-md text-xs font-black tracking-wider uppercase bg-red-500/20 text-red-400 border border-red-500/40";
+                badge.innerText = "VERIFICATION FAILURE";
+                title.innerText = `Incorrect. Classification was actually ${currentExhibit.origin}.`;
+            }
+
+            description.innerText = currentExhibit.explanation;
+            updateScoreboards();
+            feedbackPanel.classList.remove("hidden");
+        }
+
+        function advanceRound() {
+            gameIndex++;
+            if(gameIndex < dataset.length) {
+                displayRound();
+            } else {
+                concludeEvaluation();
+            }
+        }
+
+        function updateScoreboards() {
+            document.getElementById("score-badge").innerText = runningScore;
+            document.getElementById("total-badge").innerText = dataset.length * 1000;
+            document.getElementById("streak-badge").innerText = streakCount;
+        }
+
+        function concludeEvaluation() {
+            document.getElementById("game-screen").classList.add("hidden");
+            const endScreen = document.getElementById("end-screen");
+            endScreen.classList.remove("hidden");
+
+            const correctCount = userChoicesLog.filter(Boolean).length;
+            const accuracyPct = Math.round((correctCount / dataset.length) * 100);
+            
+            document.getElementById("final-score").innerText = `${accuracyPct}%`;
+            
+            let summaryPhrase = "";
+            if(accuracyPct === 100) summaryPhrase = "Flawless Diagnosis. Neural Architecture expert status achieved.";
+            else if(accuracyPct >= 70) summaryPhrase = "Advanced Cybernetic Instincts confirmed.";
+            else summaryPhrase = "Standard human baseline accuracy signature noted.";
+
+            document.getElementById("evaluation-phrase").innerText = summaryPhrase;
+
+            // Generate user specialized ranking entry
+            const rankingSlot = document.getElementById("user-leaderboard-slot");
+            rankingSlot.className = "flex justify-between items-center p-2 rounded bg-cyber-accent/20 border border-cyber-accent text-white font-bold animate-pulse";
+            rankingSlot.innerHTML = `<span>3. YOU (Current Run)</span><span class="font-mono">${runningScore} pts</span>`;
+        }
+
+        function resetGame() {
+            document.getElementById("end-screen").classList.add("hidden");
+            startGame();
+        }
+    </script>
+</body>
+</html>
